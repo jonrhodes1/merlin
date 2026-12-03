@@ -1,0 +1,20 @@
+# 814 Flying Tigers crew gaze viewer
+# Only viewer source and documentation are published. Recordings, built gaze
+# data, images, photos and documents stay on this computer.
+
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/index.html
+!/requirements.txt
+!/Open_Sortie_Viewer.command
+!/tools/
+!/.github/
+!/.github/workflows/
+!/.github/workflows/pages.yml
+
+/tools/__pycache__/
+/tools/*.pyc
+
+.DS_Store

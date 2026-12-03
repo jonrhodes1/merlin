@@ -1,0 +1,70 @@
+# 814 NAS Flying Tigers · Merlin Mk2 Crew Gaze
+
+A browser viewer for Pupil Labs Neon eye-tracking recordings from Merlin Mk2 crews of 814 Naval Air Squadron, RNAS Culdrose. It plays the pilot's and the aircrewman's onboard views side by side on one clock, draws where each person is looking, explains it in plain English, and produces a downloadable debrief with training notes.
+
+Designed by Dr Jonathan Rhodes with 814 Naval Air Squadron, the Flying Tigers, RNAS Culdrose.
+
+## Quick start
+
+1. Double-click `Open_Sortie_Viewer.command` (or run `python3 tools/serve.py` in this folder).
+2. Your browser opens at http://localhost:8814. Leave the Terminal window open while you use it; close it to stop.
+
+The small local server lets the browser jump around inside the large scene videos. Opening `index.html` directly also works, but seeking is slower and the cockpit image may not download.
+
+## What is in it
+
+- **Home:** the Merlin, the 814 crest, and two routes: Simulation (in development) and Sortie.
+- **Sortie:** start lights, then both onboard views in sync. Live gaze, fixations and scan path; a crew timing tower with shared vessel attention over the last 30 seconds; a 60-second telemetry trace; and an analyst panel for each crew member.
+- **Debrief:** at the bottom of the Sortie page. A cockpit-style summary of the whole crew window (dials, sector times, head-to-head bars, a full trace) and training notes that link the numbers to published research.
+  - **Download cockpit (PNG):** the summary image, 1920 x 1080.
+  - **Download debrief pack (HTML):** the image plus training notes, caveats and references in one file. Open it in any browser and print to PDF if needed.
+
+Keys on the Sortie page: Space play or pause, Left and Right arrows 5 s, comma and full stop frame step, R replay with start lights.
+
+## Adding recordings
+
+1. Put each Neon **Timeseries Data + Scene Video** export in a folder named `<Role>_Sortie_<n>` next to `index.html`, for example `Pilot_Sortie_1`, `Aircrew_Sortie_1`, `P1_Sortie_2`, `P2_Sortie_2`, `Observer_Sortie_2`. Keep the export's own layout (the dated recording folder with `gaze.csv`, the scene `*.mp4`, `fixations.csv`, `blinks.csv`, `imu.csv`, `world_timestamps.csv`, `info.json`).
+2. Run `python3 tools/build_sortie.py`. It rebuilds `assets/sortie_data.js`. The video analysis takes about a minute per 20-minute recording and is cached.
+3. Refresh the page.
+
+The builder needs Python 3.8 or later. Area labels need `opencv-python` and `numpy` (`pip install -r requirements.txt`); without them everything else still builds.
+
+## How it works
+
+**Sync.** Each recording's start time comes from its `info.json` (the Neon companion phone's clock). The sortie clock starts at the earliest recording, and each video plays at sortie time minus its own offset. While playing, the first running video drives the clock and the other follows with small speed corrections, or a jump if it drifts by more than 0.35 s. The crew window is the stretch when both sets of glasses were recording.
+
+**Areas.** There are no hand-drawn areas. Every 0.1 s, and for every fixation, the patch of scene video under the gaze point is labelled: mostly saturated red is the **vessel**; smooth sea or sky around the gaze point is **outside**; everything else is the **cockpit** or **cabin**. A check against 54 clear-cut fixations agreed about 9 times in 10. Glare, windows and frames are the usual confusions. Run `python3 tools/build_sortie.py --debug` to write check images to `assets/_build`.
+
+**Sectors.** Vessel-in-view sectors (V1, V2...) are stretches where the vessel fills a visible part of the frame for at least 4 s, merged across the crew. Sector colours on the debrief use Formula 1 conventions to rank sectors against each other (purple highest, green at or above the median, yellow below); they are not a standard.
+
+**Training notes.** The notes are generated from the sortie's numbers with simple rules, then linked to published research. They come from one sortie and automatic labels, and most of the research is fixed-wing or simulator work with small samples. Treat them as prompts for discussion with the crew and instructors, not as an assessment.
+
+## GitHub Pages
+
+The public copy contains viewer source and documentation only. The `.gitignore`
+keeps all images, Neon exports, scene videos, `assets/sortie_data.js` (derived
+gaze data), phone photos, documents and generated build files on this computer.
+The public page uses CSS-only backgrounds and reports "No data in this copy".
+Do not add gaze data, recordings, voices, faces or identifying media to the
+public repository.
+
+Pushing to `main` runs `.github/workflows/pages.yml` and publishes the static
+site with GitHub Pages. To use the viewer with recordings, clone the repository
+onto the authorized local computer, add the export folders there, and run
+`python3 tools/build_sortie.py`. Keep the generated data and recordings local.
+
+Before sharing this project publicly, confirm that the text and code can be
+shared with the squadron and under the relevant ethics approval. Add a licence
+file if you want others to reuse the code.
+
+## Files
+
+| File | Purpose |
+| --- | --- |
+| `index.html` | The app (single file, no build step) |
+| `Open_Sortie_Viewer.command` | Double-click launcher for macOS |
+| `tools/serve.py` | Local server with video seeking (HTTP Range) |
+| `tools/build_sortie.py` | Builds `assets/sortie_data.js` from the recording folders |
+| `requirements.txt` | Optional Python packages for the area labels |
+| `assets/` | Local-only images, generated gaze data and build outputs |
+| `.github/workflows/pages.yml` | Publishes the source-only site to GitHub Pages |
