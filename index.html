@@ -39,6 +39,9 @@ code{background:#ffffff10;padding:2px 6px;font-size:12.5px;color:#e6ecf2}
   filter:drop-shadow(0 14px 40px #000e);transition:left 1.15s var(--ease),top 1.15s var(--ease),height 1.15s var(--ease),transform 1.15s var(--ease),opacity 1.2s ease .2s}
 body.inner #crest{left:22px;top:9px;height:58px;transform:none;filter:drop-shadow(0 4px 12px #000a);cursor:pointer}
 body.ready #crest{opacity:1}
+body.fleet #crest,body.crest-hold #crest{opacity:0!important;pointer-events:none}
+body.crest-snap #crest{transition:none!important}
+.flycrest{position:fixed;z-index:68;pointer-events:none;filter:drop-shadow(0 14px 40px #000e);will-change:left,top,width,height,transform}
 
 /* ---------------------------------------------------------------- pages + claw transition */
 .page{position:absolute;top:0;left:0;width:100%;min-height:100vh;display:none;background:var(--bg);z-index:1}
@@ -48,9 +51,9 @@ body.ready #crest{opacity:1}
 .page.leaving{z-index:10;animation:shake .32s ease}
 @keyframes shake{0%,100%{transform:none}20%{transform:translate(-6px,3px)}45%{transform:translate(5px,-3px)}70%{transform:translate(-3px,2px)}}
 #strike{position:fixed;inset:0;z-index:65;pointer-events:none;opacity:0}
-#strike svg{width:100%;height:100%;filter:drop-shadow(0 0 10px #ff7a1acc) drop-shadow(0 0 28px #ff5a0080)}
+#strike svg{width:100%;height:100%;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--tiger) 80%,transparent)) drop-shadow(0 0 28px color-mix(in srgb,var(--ember) 50%,transparent))}
 #strike path{fill:none;stroke:url(#strikeGrad);stroke-width:.55;stroke-linecap:round;stroke-dasharray:1 1;stroke-dashoffset:1}
-#strike path.core{stroke:#fff6e8;stroke-width:.15}
+#strike path.core{stroke:color-mix(in srgb,var(--tiger2) 12%,#fff);stroke-width:.15}
 #strike.run{opacity:1;animation:strikeFade 1.1s ease forwards}
 #strike.run path{animation:draw .28s cubic-bezier(.6,0,.3,1) forwards}
 #strike.run path:nth-child(2),#strike.run path:nth-child(5){animation-delay:.06s}
@@ -59,7 +62,7 @@ body.ready #crest{opacity:1}
 @keyframes strikeFade{0%,38%{opacity:1}100%{opacity:0}}
 
 /* ---------------------------------------------------------------- home */
-.hero{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 35%,#152a4a 0%,#070d1a 52%,#03060d 100%);transform:scale(1.08);animation:drift 40s ease-in-out infinite alternate}
+.hero{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--tiger) 9%,#152a4a) 0%,#070d1a 52%,#03060d 100%);transform:scale(1.08);animation:drift 40s ease-in-out infinite alternate}
 @keyframes drift{from{transform:scale(1.08)}to{transform:scale(1.16) translate3d(-1.5%,-1%,0)}}
 .hero::after{content:"";position:absolute;inset:0;background:
   radial-gradient(1000px 560px at 50% 36%,#0a173055 0%,#050b18c0 55%,#040811f5 100%),
@@ -80,7 +83,7 @@ body.ready #crest{opacity:1}
 .formal i{width:56px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
 .formal i:last-child{background:linear-gradient(90deg,var(--gold),transparent)}
 .home h1{margin:4px 0 0;font-size:clamp(58px,9vw,128px);line-height:.88;position:relative}
-.home h1 span{background:linear-gradient(180deg,#fff 0%,#fff 52%,#ffd7a8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 .08em}
+.home h1 span{background:linear-gradient(180deg,#fff 0%,#fff 52%,color-mix(in srgb,var(--tiger2) 45%,#fff) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 .08em}
 .underbar{display:flex;gap:6px;justify-content:center;margin:10px 0 12px}
 .underbar b{display:block;height:6px;transform:skewX(-30deg);background:var(--tiger)}
 .underbar b:nth-child(1){width:120px}.underbar b:nth-child(2){width:40px;background:var(--tiger2)}.underbar b:nth-child(3){width:16px;background:#fff}
@@ -95,11 +98,11 @@ body.ready .rise.d1{transition-delay:.35s}body.ready .rise.d2{transition-delay:.
   background:linear-gradient(135deg,#0e1f40ee,#060d1cf0);clip-path:polygon(0 0,calc(100% - 26px) 0,100% 26px,100% 100%,26px 100%,0 calc(100% - 26px));
   transition:transform .45s var(--out),filter .35s}
 .opt::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(180deg,var(--tiger),var(--ember))}
-.opt::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 0 40%,#ff7a1a22 40% 46%,transparent 46% 52%,#ff7a1a14 52% 55%,transparent 55%);transform:translateX(-100%);transition:transform .7s var(--out);pointer-events:none}
+.opt::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 0 40%,color-mix(in srgb,var(--tiger) 13%,transparent) 40% 46%,transparent 46% 52%,color-mix(in srgb,var(--tiger) 8%,transparent) 52% 55%,transparent 55%);transform:translateX(-100%);transition:transform .7s var(--out);pointer-events:none}
 .opt:hover::after,.opt:focus-visible::after{transform:none}
-.opt:hover,.opt:focus-visible{transform:translateY(-5px);filter:drop-shadow(0 0 22px #ff7a1a55)}
+.opt:hover,.opt:focus-visible{transform:translateY(-5px);filter:drop-shadow(0 0 22px color-mix(in srgb,var(--tiger) 33%,transparent))}
 .opt .num{position:absolute;right:18px;top:-8px;font-size:118px;line-height:1;color:transparent;-webkit-text-stroke:1.5px #ffffff22;transition:-webkit-text-stroke-color .4s}
-.opt:hover .num{-webkit-text-stroke-color:#ff7a1a88}
+.opt:hover .num{-webkit-text-stroke-color:color-mix(in srgb,var(--tiger) 53%,transparent)}
 .opt .lab{font-size:12px;color:var(--gold2)}
 .opt .k{font-size:40px;line-height:1;margin-top:4px}
 .opt .d{color:#c3cddc;font-size:14px;max-width:280px}
@@ -110,6 +113,34 @@ body.ready .rise.d1{transition-delay:.35s}body.ready .rise.d2{transition-delay:.
 .credit{margin-top:auto;padding:34px 16px 24px;color:#8796ad;font-size:12.5px;text-align:center;position:relative;z-index:2}
 .credit::before{content:"";display:block;width:120px;height:1px;margin:0 auto 14px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
 .credit b{color:#d6deea;font-weight:600}
+
+/* ---------------------------------------------------------------- fleet: squadron selection */
+.fleetwrap{position:relative;z-index:2;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:clamp(26px,5vh,52px) 20px 0;text-align:center}
+.rnlogo{display:block;height:min(16vh,126px);width:auto;margin:0 auto 14px;filter:drop-shadow(0 10px 30px #000c)}
+.sqgroups{width:100%;max-width:1240px;margin:clamp(22px,4vh,40px) auto 0;display:flex;flex-direction:column;gap:26px;text-align:left}
+.sqgh{display:flex;align-items:center;gap:12px;margin:0 0 12px}
+.sqgh .tag{font:900 italic 14px/1.4 var(--f1font);letter-spacing:.06em;text-transform:uppercase}
+.sqgh .rule{flex:1;height:1px;background:linear-gradient(90deg,var(--gold),transparent 70%);opacity:.6}
+.sqgh small{color:var(--muted);font-size:12.5px}
+.sqlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px}
+@media(max-width:420px){.sqlist{grid-template-columns:1fr}}
+.sq{--sa:#ff7a1a;position:relative;overflow:hidden;display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:18px;align-items:center;padding:16px 22px 16px 20px;border:0;cursor:pointer;color:var(--ink);text-align:left;font:inherit;
+  background:linear-gradient(135deg,#0e1f40ee,#060d1cf0);clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px));transition:transform .45s var(--out),filter .35s}
+.sq::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(180deg,var(--sa),color-mix(in srgb,var(--sa) 55%,#000))}
+.sq::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 0 40%,color-mix(in srgb,var(--sa) 14%,transparent) 40% 46%,transparent 46%);transform:translateX(-100%);transition:transform .7s var(--out);pointer-events:none}
+.sq:hover::after,.sq:focus-visible::after{transform:none}
+.sq:hover,.sq:focus-visible{transform:translateY(-5px);filter:drop-shadow(0 0 22px color-mix(in srgb,var(--sa) 40%,transparent))}
+.sq img{height:128px;width:auto;max-width:104px;object-fit:contain;justify-self:center;filter:drop-shadow(0 8px 18px #000b);transition:transform .5s var(--out)}
+.sq:hover img,.sq:focus-visible img{transform:scale(1.07) rotate(-3deg)}
+.sq .no{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sq .no b{font:900 italic 44px/1 var(--f1font);color:var(--sa)}
+.sq .no span{font:900 italic 21px/1.1 var(--f1font);text-transform:uppercase}
+.sq .rl{font-size:13.5px;color:#c3cddc;margin-top:6px}
+.sq .mt{font-family:var(--serif);font-style:italic;color:var(--gold);font-size:16px;margin-top:4px;letter-spacing:.04em}
+.sq .bs{display:inline-flex;margin-top:8px;font:700 11px var(--f1font);letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.sq .go{color:var(--sa);transition:transform .4s var(--out)}
+.sq:hover .go{transform:translateX(6px)}
+.homeback{display:flex;justify-content:center;margin-top:26px}
 
 /* ---------------------------------------------------------------- inner chrome */
 .topbar{position:sticky;top:0;z-index:50;height:76px;display:flex;align-items:center;gap:22px;padding:0 clamp(14px,2vw,28px) 0 98px;
@@ -182,7 +213,7 @@ select.sel{appearance:none;-webkit-appearance:none;background:#050b18 url("data:
 #lights .pod{width:64px;padding:8px;background:#0b0d11;border:1px solid #222831;display:flex;flex-direction:column;gap:8px;align-items:center}
 #lights .pod i{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#3a1010,#160505);box-shadow:inset 0 0 10px #000;transition:background .08s,box-shadow .08s}
 #lights .pod i.lit{background:radial-gradient(circle at 40% 35%,#ff8a80,#ff1a0d 45%,#a00600);box-shadow:0 0 26px #ff1a0dcc,0 0 60px #ff1a0d66}
-#lights .msg{font:900 italic 46px/1 var(--f1font);letter-spacing:.04em;text-transform:uppercase;height:48px;color:#fff;text-shadow:0 0 30px #ff7a1a90}
+#lights .msg{font:900 italic 46px/1 var(--f1font);letter-spacing:.04em;text-transform:uppercase;height:48px;color:#fff;text-shadow:0 0 30px color-mix(in srgb,var(--tiger) 56%,transparent)}
 #lights .hint{font:700 11.5px var(--f1font);letter-spacing:.2em;color:var(--muted);text-transform:uppercase}
 
 /* tower */
@@ -218,7 +249,7 @@ select.sel{appearance:none;-webkit-appearance:none;background:#050b18 url("data:
 .ib>*{transform:skewX(12deg)}
 .ib:hover{background:#0e1f40;border-color:var(--gold)}
 .ib:active{background:#16294f}
-.ib.big{width:64px;height:52px;background:linear-gradient(135deg,var(--tiger2),var(--ember));border:0;color:#160800;box-shadow:0 8px 26px #ff7a1a55}
+.ib.big{width:64px;height:52px;background:linear-gradient(135deg,var(--tiger2),var(--ember));border:0;color:#160800;box-shadow:0 8px 26px color-mix(in srgb,var(--tiger) 33%,transparent)}
 .ib.big:hover{filter:brightness(1.08)}
 .scrub{position:relative;height:56px;cursor:pointer;touch-action:none}
 .scrub .track{position:absolute;left:0;right:0;top:24px;height:8px;background:#0e1a30;overflow:hidden;transform:skewX(-20deg)}
@@ -226,7 +257,7 @@ select.sel{appearance:none;-webkit-appearance:none;background:#050b18 url("data:
 .scrub .pre{position:absolute;left:0;top:0;bottom:0;background:repeating-linear-gradient(45deg,#ffffff18 0 4px,transparent 4px 8px);z-index:1}
 .scrub .chap{position:absolute;top:16px;height:24px;background:#ff4d3d1f;border-left:2px solid var(--vessel);pointer-events:none}
 .scrub .chap span{position:absolute;left:4px;top:-15px;font:700 10px var(--f1font);letter-spacing:.1em;color:#ff9b91}
-.scrub .knob{position:absolute;top:14px;width:6px;height:28px;margin-left:-3px;background:#fff;box-shadow:0 0 0 3px #ff7a1a66,0 4px 14px #000c;transform:skewX(-14deg)}
+.scrub .knob{position:absolute;top:14px;width:6px;height:28px;margin-left:-3px;background:#fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--tiger) 40%,transparent),0 4px 14px #000c;transform:skewX(-14deg)}
 .scrub .ticks{position:absolute;left:0;right:0;bottom:0;height:12px;font:600 10.5px var(--f1font);color:var(--faint)}
 .scrub .ticks span{position:absolute;transform:translateX(-50%)}
 .scrub .hover{position:absolute;top:-6px;transform:translateX(-50%);background:#050b18;border:1px solid var(--line2);padding:2px 8px;font:700 11.5px var(--f1font);pointer-events:none;opacity:0;transition:opacity .15s;white-space:nowrap}
@@ -326,7 +357,7 @@ select.sel{appearance:none;-webkit-appearance:none;background:#050b18 url("data:
 .slot .ohead .st{font:700 11px/1.5 var(--f1font);letter-spacing:.14em}
 .slot .sbody{position:relative;min-height:300px;display:flex;flex-direction:column}
 .drop{flex:1;margin:14px;border:2px dashed var(--line2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;cursor:pointer;transition:border-color .2s,background .2s}
-.drop:hover,.drop.over{border-color:var(--tiger);background:#ff7a1a0d}
+.drop:hover,.drop.over{border-color:var(--tiger);background:color-mix(in srgb,var(--tiger) 5%,transparent)}
 .drop svg{color:var(--tiger2)}
 .drop b{font:900 italic 24px/1.1 var(--f1font);text-transform:uppercase}
 .drop p{margin:0;color:var(--muted);font-size:13.5px;max-width:380px}
@@ -363,15 +394,15 @@ select.sel{appearance:none;-webkit-appearance:none;background:#050b18 url("data:
 .alane{position:relative;height:34px;background:#050b18;border:1px solid var(--line2);touch-action:none}
 .alane .ahead{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:#fff;opacity:.7;pointer-events:none}
 .aclip{position:absolute;top:3px;bottom:3px;min-width:70px;display:flex;align-items:center;gap:6px;padding:0 8px;overflow:hidden;white-space:nowrap;cursor:grab;
-  background:linear-gradient(90deg,color-mix(in srgb,var(--ac,#ff7a1a) 45%,transparent),color-mix(in srgb,var(--ac,#ff7a1a) 16%,transparent));border-left:3px solid var(--ac,#ff7a1a);font:700 11.5px var(--f1font);letter-spacing:.08em;text-transform:uppercase;color:#fff;user-select:none}
-.aclip:hover,.aclip:focus-visible{background:linear-gradient(90deg,color-mix(in srgb,var(--ac,#ff7a1a) 65%,transparent),color-mix(in srgb,var(--ac,#ff7a1a) 25%,transparent))}
+  background:linear-gradient(90deg,color-mix(in srgb,var(--ac,var(--tiger)) 45%,transparent),color-mix(in srgb,var(--ac,var(--tiger)) 16%,transparent));border-left:3px solid var(--ac,var(--tiger));font:700 11.5px var(--f1font);letter-spacing:.08em;text-transform:uppercase;color:#fff;user-select:none}
+.aclip:hover,.aclip:focus-visible{background:linear-gradient(90deg,color-mix(in srgb,var(--ac,var(--tiger)) 65%,transparent),color-mix(in srgb,var(--ac,var(--tiger)) 25%,transparent))}
 .aclip.drag{cursor:grabbing;box-shadow:0 0 0 2px #fff6}
 .aclip.on::after{content:"";position:absolute;right:6px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#2ee36b;box-shadow:0 0 8px #2ee36b}
 .aclip .wv{display:flex;gap:2px;align-items:center;height:14px;opacity:.8}
 .aclip .wv i{width:2px;background:#fff}
 .aread{display:flex;align-items:center;justify-content:flex-end;gap:12px;font:600 12px var(--f1font);color:var(--gold2);letter-spacing:.08em;text-align:right;min-width:150px}
 .aread .topbtn{padding:6px 12px;font-size:11.5px}
-.alane.over{border-color:var(--tiger);background:#ff7a1a14}
+.alane.over{border-color:var(--tiger);background:color-mix(in srgb,var(--tiger) 8%,transparent)}
 .aempty2{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--faint);font-size:12.5px;pointer-events:none}
 .aempty2 b{color:var(--muted);font-weight:600;margin-left:4px}
 .anotes{display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--line)}
@@ -398,7 +429,7 @@ select.sel{appearance:none;-webkit-appearance:none;background:#050b18 url("data:
 
 /* debrief */
 .dbtools{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px}
-.dl{display:inline-flex;align-items:center;gap:10px;padding:10px 20px;border:0;cursor:pointer;font:900 italic 15px var(--f1font);letter-spacing:.06em;text-transform:uppercase;transform:skewX(-12deg);background:linear-gradient(135deg,var(--tiger2),var(--ember));color:#160800;box-shadow:0 8px 26px #ff7a1a40;transition:filter .2s}
+.dl{display:inline-flex;align-items:center;gap:10px;padding:10px 20px;border:0;cursor:pointer;font:900 italic 15px var(--f1font);letter-spacing:.06em;text-transform:uppercase;transform:skewX(-12deg);background:linear-gradient(135deg,var(--tiger2),var(--ember));color:#160800;box-shadow:0 8px 26px color-mix(in srgb,var(--tiger) 25%,transparent);transition:filter .2s}
 .dl>*{transform:skewX(12deg)}
 .dl:hover{filter:brightness(1.08)}
 .dl.alt{background:#0e1f40;color:var(--ink);border:1px solid var(--gold);box-shadow:none}
@@ -431,8 +462,8 @@ kbd{font:700 11px var(--f1font);border:1px solid var(--line2);border-bottom-widt
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <linearGradient id="strikeGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd08a"/><stop offset=".5" stop-color="#ff7a1a"/><stop offset="1" stop-color="#e5530b"/></linearGradient>
-    <linearGradient id="stripeGrad" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a2a" stop-opacity="0"/><stop offset=".35" stop-color="#ff7a1a" stop-opacity=".5"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></linearGradient>
+    <linearGradient id="strikeGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--tiger2) 60%,#fff)"/><stop offset=".5" style="stop-color:var(--tiger)"/><stop offset="1" style="stop-color:var(--ember)"/></linearGradient>
+    <linearGradient id="stripeGrad" x1="1" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--tiger);stop-opacity:0"/><stop offset=".35" style="stop-color:var(--tiger);stop-opacity:.5"/><stop offset="1" style="stop-color:var(--tiger);stop-opacity:0"/></linearGradient>
   </defs>
 </svg>
 
@@ -447,8 +478,25 @@ kbd{font:700 11px var(--f1font);border:1px solid var(--line2);border-bottom-widt
   </svg>
 </div>
 
-<!-- ============================== HOME ============================== -->
-<section class="page on settled" id="page-home">
+<img id="crest" alt="" title="Back to the squadron page">
+
+<!-- ============================== FLEET: SQUADRON SELECTION ============================== -->
+<section class="page on settled" id="page-fleet">
+  <div class="hero" aria-hidden="true"></div>
+  <div class="speed" aria-hidden="true"></div>
+  <div class="fleetwrap home">
+    <img class="rnlogo rise d1" id="rnLogo" alt="Royal Navy">
+    <div class="formal serif rise d1"><i></i>Royal Navy · Fleet Air Arm<i></i></div>
+    <h1 class="f1 rise d2"><span>Merlin Force</span></h1>
+    <div class="underbar rise d2"><b></b><b></b><b></b></div>
+    <div class="kicker f1n rise d3">Crew Gaze Telemetry · Choose your squadron</div>
+    <div class="sqgroups rise d4" id="sqGroups"></div>
+    <div class="credit rise d4">Designed by <b>Dr Jonathan Rhodes</b> with <b>814 Naval Air Squadron, the Flying Tigers</b>, RNAS Culdrose</div>
+  </div>
+</section>
+
+<!-- ============================== HOME: SIMULATION OR SORTIE ============================== -->
+<section class="page" id="page-home">
   <div class="hero" aria-hidden="true"></div>
   <div class="speed" aria-hidden="true" id="speed"></div>
   <div class="stripes" aria-hidden="true">
@@ -456,11 +504,11 @@ kbd{font:700 11px var(--f1font);border:1px solid var(--line2);border-bottom-widt
     <svg class="s2" viewBox="0 0 300 300"><path d="M300 0 Q170 70 40 250 Q190 90 300 40Z"/><path d="M300 70 Q200 120 90 290 Q220 150 300 105Z"/><path d="M300 140 Q240 175 170 300 Q255 200 300 170Z"/></svg>
   </div>
   <div class="homewrap home">
-    <div class="formal serif rise d1"><i></i>Royal Navy · 814 Naval Air Squadron<i></i></div>
-    <h1 class="f1 rise d2"><span>Flying Tigers</span></h1>
+    <div class="formal serif rise d1" id="hFormal"><i></i>Royal Navy · 814 Naval Air Squadron<i></i></div>
+    <h1 class="f1 rise d2"><span id="hTitle">Flying Tigers</span></h1>
     <div class="underbar rise d2"><b></b><b></b><b></b></div>
-    <div class="kicker f1n rise d3">Merlin Mk2 · Crew Gaze Telemetry</div>
-    <div class="motto rise d3">In hoc signo vinces</div>
+    <div class="kicker f1n rise d3" id="hKicker">Merlin Mk2 · Crew Gaze Telemetry</div>
+    <div class="motto rise d3" id="hMotto">In hoc signo vinces</div>
     <div class="opts rise d4">
       <button class="opt" data-go="sim" aria-label="Simulation">
         <span class="num f1">01</span>
@@ -474,11 +522,12 @@ kbd{font:700 11px var(--f1font);border:1px solid var(--line2);border-bottom-widt
         <span class="num f1">02</span>
         <span class="lab serif">Live flight</span>
         <span class="k f1">Sortie</span>
-        <span class="d">Pilot and aircrewman on the winch, side by side and in sync.</span>
+        <span class="d" id="optSortieD">Pilot and aircrewman on the winch, side by side and in sync.</span>
         <span class="st" id="sortieStatus"><span class="tag"><span>Step 1</span></span><span>Load the crew recordings</span></span>
         <svg class="go" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </button>
     </div>
+    <div class="homeback rise d4"><button class="backbtn" data-go="fleet"><span>All squadrons</span></button></div>
     <div class="credit rise d4">Designed by <b>Dr Jonathan Rhodes</b> with <b>814 Naval Air Squadron, the Flying Tigers</b>, RNAS Culdrose</div>
   </div>
 </section>
@@ -486,7 +535,7 @@ kbd{font:700 11px var(--f1font);border:1px solid var(--line2);border-bottom-widt
 <!-- ============================== SIMULATION ============================== -->
 <section class="page" id="page-sim">
   <header class="topbar">
-    <div class="tt"><b class="f1">Simulation</b><span class="serif">Merlin Mk2 simulator · 814 NAS</span></div>
+    <div class="tt"><b class="f1">Simulation</b><span class="serif" id="simSub">Merlin Mk2 simulator · 814 NAS</span></div>
     <div class="sp"></div>
     <span class="livepill off"><i></i>In development</span>
   </header>
@@ -504,7 +553,7 @@ kbd{font:700 11px var(--f1font);border:1px solid var(--line2);border-bottom-widt
 <section class="page" id="page-load">
   <div class="sortiebg" aria-hidden="true"></div>
   <header class="topbar">
-    <div class="tt"><b class="f1">Load sortie</b><span class="serif">Pilot and aircrewman recordings</span></div>
+    <div class="tt"><b class="f1">Load sortie</b><span class="serif" id="loadSub">814 NAS · pilot and aircrewman recordings</span></div>
     <div class="sp"></div>
     <span class="livepill off"><i></i><span>Files stay on this computer</span></span>
   </header>
@@ -676,7 +725,7 @@ const SLASH_MASK = (()=>{
 })();
 document.documentElement.style.setProperty("--slashmask", SLASH_MASK);
 
-(function(){const s=$("speed");for(let i=0;i<14;i++){const e=document.createElement("i");e.style.top=(8+Math.random()*84)+"%";e.style.animationDuration=(2.2+Math.random()*3.5)+"s";e.style.animationDelay=(-Math.random()*6)+"s";e.style.opacity=(0.15+Math.random()*0.5).toFixed(2);e.style.width=(14+Math.random()*28)+"vw";s.appendChild(e);}})();
+document.querySelectorAll(".speed").forEach(s=>{for(let i=0;i<14;i++){const e=document.createElement("i");e.style.top=(8+Math.random()*84)+"%";e.style.animationDuration=(2.2+Math.random()*3.5)+"s";e.style.animationDelay=(-Math.random()*6)+"s";e.style.opacity=(0.15+Math.random()*0.5).toFixed(2);e.style.width=(14+Math.random()*28)+"vw";s.appendChild(e);}});
 
 let toastT;
 function toast(msg,ms=3200){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),ms);}
@@ -688,7 +737,8 @@ const pct=v=>Math.round(v*100)+"%";
 function esc(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 
 /* ---------------------------------------------------------------- routing + claw transition */
-let current="home", busy=false;
+let current="fleet", busy=false;
+const setBodyFor=to=>{ document.body.classList.toggle("inner",to!=="home"&&to!=="fleet"); document.body.classList.toggle("fleet",to==="fleet"); };
 function go(to, instant=false){
   if(to==="sortie"&&!sortieList().length) to="load";
   if(busy||to===current) return;
@@ -698,7 +748,7 @@ function go(to, instant=false){
   if(to!=="sortie"){ pauseAll(); cancelLights(); }
   if(instant){
     from.classList.remove("on","settled");dest.classList.add("on");
-    document.body.classList.toggle("inner",to!=="home");current=to;
+    setBodyFor(to);current=to;
     requestAnimationFrame(()=>dest.classList.add("settled"));
     if(to==="sortie") enterSortie();
     return;
@@ -706,17 +756,17 @@ function go(to, instant=false){
   busy=true;
   const st=$("strike"); st.classList.remove("run"); void st.offsetWidth; st.classList.add("run");
   from.classList.add("leaving");
-  setTimeout(()=>{ dest.classList.remove("settled"); dest.classList.add("on","revealing"); window.scrollTo(0,0); document.body.classList.toggle("inner",to!=="home"); },240);
+  setTimeout(()=>{ dest.classList.remove("settled"); dest.classList.add("on","revealing"); window.scrollTo(0,0); setBodyFor(to); },240);
   setTimeout(()=>{
     from.classList.remove("on","leaving","settled");
     dest.classList.remove("revealing");
     requestAnimationFrame(()=>dest.classList.add("settled"));
     current=to; busy=false;
-    history.replaceState(null,"",to==="home"?location.pathname:"#"+to);
+    history.replaceState(null,"",to==="fleet"?location.pathname:"#"+to);
     if(to==="sortie") enterSortie();
   },1320);
 }
-document.addEventListener("click",e=>{ const b=e.target.closest("[data-go]"); if(b) go(b.dataset.go); });
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-go]"); if(!b) return; if(b.dataset.go==="fleet"&&current==="home") backToFleet(); else go(b.dataset.go); });
 
 /* ---------------------------------------------------------------- data */
 function b64ToBytes(s){const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u;}
@@ -760,7 +810,7 @@ function buildSortie(){
   live.forEach(p=>{ if(isPilot(p)){p.col=CREW_C[0];p.code="PLT";} else {p.col=CREW_C[Math.min(k++,3)];p.code=/^air/.test(p.role)?"ACM":p.label.slice(0,3).toUpperCase();} });
   const d=live.length?new Date(Number(BigInt(S.startNs)/1000000n)):null;
   $("sTitle").textContent=(S.name||"Sortie").replace(/(\d+)$/,m=>m.padStart(2,"0"));
-  $("sSub").textContent="814 NAS · Merlin Mk2"+(d?" · "+d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}):"");
+  $("sSub").textContent=`${SQ.id} NAS · Merlin ${SQ.mark}`+(d?" · "+d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}):"");
   $("crewNote").textContent= live.length>=2 ? "Both views on one clock" : (live.length? "Second view to come":"No recordings yet");
   $("telKey").innerHTML=live.map(p=>`<span class="k"><i style="background:${p.col}"></i>${esc(p.label)}</span>`).join("");
   P.dur=S.durS||0; P.crewStart=S.crewStartS||0; P.t=P.crewStart;
@@ -804,7 +854,7 @@ function buildStage(){
 }
 function placeholderHTML(p){
   return `<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;background:repeating-linear-gradient(115deg,#060c18 0 22px,#08101f 22px 44px)">
-    <span class="f1" aria-hidden="true" style="font-size:38px;line-height:1;color:var(--gold);opacity:.5">814</span>
+    <span class="f1" aria-hidden="true" style="font-size:38px;line-height:1;color:var(--gold);opacity:.5">${esc(SQ.id)}</span>
     <b class="f1" style="font-size:30px">${esc(p.label)} data to come</b>
     <p style="margin:0;color:var(--muted);max-width:380px;font-size:13.5px">Add the ${esc(p.label.toLowerCase())}'s Neon export on the <button class="linkbtn" data-go="load">Load recordings</button> page.</p></div>`;
 }
@@ -1420,9 +1470,9 @@ async function drawBoard(cv,d){
   // header
   c.fillStyle="#050b18"; c.fillRect(0,0,BW,104);
   const crest=document.getElementById("crest"); let hx=40;
-  if(location.protocol.startsWith("http")&&crest&&crest.complete&&crest.naturalWidth){ const h=84, w=h*crest.naturalWidth/crest.naturalHeight; c.drawImage(crest,30,10,w,h); hx=30+w+22; }
+  if(location.protocol.startsWith("http")&&crest&&crest.complete&&crest.naturalWidth&&!crest.src.startsWith("data:")){ const h=84, w=h*crest.naturalWidth/crest.naturalHeight; c.drawImage(crest,30,10,w,h); hx=30+w+22; }
   ctxText(c,(S.name||"Sortie").replace(/(\d+)$/,m=>m.padStart(2,"0")).toUpperCase()+"  DEBRIEF",hx,58,fnt(900,46,true),"#fff");
-  ctxText(c,`814 NAVAL AIR SQUADRON · MERLIN MK2 · ${d.date.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}).toUpperCase()}`,hx,88,fnt(700,17),"#ead08a");
+  ctxText(c,`${SQ.full.toUpperCase()} · MERLIN ${SQ.mark.toUpperCase()} · ${d.date.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}).toUpperCase()}`,hx,88,fnt(700,17),"#ead08a");
   ctxText(c,"CREW WINDOW",BW-40,40,fnt(700,14),"#56647d","right");
   ctxText(c,`${d.clock(d.w0)} TO ${d.clock(d.w1)}  ·  ${fmt(d.w1-d.w0)}`,BW-40,76,fnt(900,32,true),"#fff","right");
   const strip=[["#0e1f40",0,.3],["#c9a24c",.3,.302],["#0e1f40",.302,.7],["#ff7a1a",.7,.86],["#ffad3b",.86,.92],["#ffffff",.92,.93],["#0e1f40",.93,1]];
@@ -1537,7 +1587,7 @@ function downloadPack(){
   const refsH=d.refs.map(r=>`<li>${esc(r.t)} <a href="${r.u}">${esc(r.u)}</a></li>`).join("");
   const html=`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title>
 <link href="https://fonts.googleapis.com/css2?family=Titillium+Web:ital,wght@0,700;1,900&family=Inter:wght@400;600&display=swap" rel="stylesheet"><style>${css}</style></head><body><div class="w">
-<h1>${esc(title)}</h1><div class="sub">814 Naval Air Squadron · Merlin Mk2 · ${esc(d.date.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}))} · crew window ${esc(d.clock(d.w0))} to ${esc(d.clock(d.w1))}</div>
+<h1>${esc(title)}</h1><div class="sub">${esc(SQ.full)} · Merlin ${SQ.mark} · ${esc(d.date.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}))} · crew window ${esc(d.clock(d.w0))} to ${esc(d.clock(d.w1))}</div>
 ${img?`<img src="${img}" alt="Sortie debrief cockpit: dials for each crew member, shared vessel attention, sector times and a whole-sortie trace">`:""}
 <h2>Training notes</h2><div class="cav">${esc(CAVEAT)}</div>${tipsH}
 <h2>References</h2><ol>${refsH}</ol>
@@ -1907,7 +1957,7 @@ function updateGo(){
   b.querySelector("span").textContent=todo.length?"Analyse and open sortie":"Open sortie";
   const mins=todo.length?Math.max(1,Math.ceil(Math.max(...todo.map(k=>LD[k].rec.durMs))/1000/SCAN_RATE/60)):0;
   const est=mins?` Analysing takes about ${mins} minute${mins>1?"s":""}.`:" Ready to open.";
-  const built=window.SORTIE_DATA&&window.SORTIE_DATA.sorties&&window.SORTIE_DATA.sorties.length;
+  const built=window.SORTIE_DATA&&window.SORTIE_DATA.sorties&&window.SORTIE_DATA.sorties.length&&SQ&&SQ.id==="814";
   if(loadBusy) m.innerHTML="Analysing the scene videos. <b>Keep this tab open and in front</b>; the sortie opens when both are done.";
   else if(reading) m.textContent="Reading files…";
   else if(!have.length) m.innerHTML="Add the pilot's and the aircrewman's folders to begin."+(built?` This computer also has a sortie built with <code>tools/build_sortie.py</code>: <button class="linkbtn" id="lUseBuilt">open that instead</button>.`:"");
@@ -2214,12 +2264,146 @@ function syncAudio(){
 }
 window.addEventListener("resize",()=>{ if(S) audioClips().forEach(placeClip); });
 
+/* ---------------------------------------------------------------- squadrons
+   The Royal Navy's Merlin squadrons. The first page lists them; choosing one
+   themes the rest of the app (colours, badge, motto, page transition). The
+   recordings, analysis and debrief work the same for every squadron.
+   Badges are the official squadron badges, kept on this computer in
+   assets/crests (not published); a drawn badge stands in where they are missing. */
+const SQUADRONS=[
+  {id:"814",group:"hm2",title:"Flying Tigers",nick:"Flying Tigers",full:"814 Naval Air Squadron",mark:"Mk2",type:"Merlin Mk2",
+   role:"Anti-submarine warfare",base:"RNAS Culdrose",motto:"In hoc signo vinces",c:["#ff7a1a","#ffad3b","#e5530b"],motif:"claw",
+   sortieLine:"Pilot and aircrewman on the winch, side by side and in sync."},
+  {id:"820",group:"hm2",title:"820 Squadron",nick:"",full:"820 Naval Air Squadron",mark:"Mk2",type:"Merlin Mk2",
+   role:"Anti-submarine warfare · airborne surveillance and control",base:"RNAS Culdrose",motto:"Tutamen et ultor",c:["#22c3b4","#86eadf","#0f8c82"],motif:"wave",
+   sortieLine:"Pilot and aircrewman side by side and in sync, sortie by sortie."},
+  {id:"824",group:"hm2",title:"824 Squadron",nick:"",full:"824 Naval Air Squadron",mark:"Mk2",type:"Merlin Mk2",
+   role:"Merlin Mk2 training · operational conversion",base:"RNAS Culdrose",motto:"Spectat ubique spiritus",c:["#5aaeff","#bde2ff","#2f78cc"],motif:"wing",
+   sortieLine:"Instructor and student crews side by side and in sync."},
+  {id:"845",group:"hc4",title:"845 Squadron",nick:"Junglies",full:"845 Naval Air Squadron",mark:"Mk4",type:"Commando Merlin Mk4",
+   role:"Commando Helicopter Force · amphibious assault and tactical airlift",base:"RNAS Yeovilton",motto:"Audio hostem",c:["#86d04a","#c8f28f","#4c9626"],motif:"dart",
+   sortieLine:"Pilot and aircrewman side by side and in sync, from the deck to the landing site."},
+  {id:"846",group:"hc4",title:"846 Squadron",nick:"Junglies",full:"846 Naval Air Squadron",mark:"Mk4",type:"Commando Merlin Mk4",
+   role:"Commando Helicopter Force · tactical airlift and Merlin Mk4 training",base:"RNAS Yeovilton",motto:"Semper instans",c:["#ef4559","#ff97a3","#b31d33"],motif:"blade",
+   sortieLine:"Pilot and aircrewman side by side and in sync, from the deck to the landing site."},
+];
+const SQ_GROUPS=[
+  {id:"hm2",tag:"Merlin Mk2",note:"Anti-submarine warfare and airborne surveillance · RNAS Culdrose"},
+  {id:"hc4",tag:"Commando Merlin Mk4",note:"Commando Helicopter Force · RNAS Yeovilton"},
+];
+// page-transition strokes (viewBox 0-100), one motif per squadron badge
+const MOTIFS={
+  claw:["M62 -10 Q 51.5 50 38 110","M50 -10 Q 39.5 50 26 110","M74 -10 Q 63.5 50 50 110"],                       // tiger's claws
+  wave:["M-10 38 C 15 22, 35 54, 60 38 S 95 22, 110 38","M-10 52 C 15 36, 35 68, 60 52 S 95 36, 110 52","M-10 66 C 15 50, 35 82, 60 66 S 95 50, 110 66"],  // flying fish over the waves
+  wing:["M-10 95 Q 35 30 110 8","M-10 108 Q 40 45 110 22","M-4 82 Q 30 22 96 -6"],                                // a wingbeat
+  dart:["M-10 78 L 22 46 L 40 64 L 66 28 L 110 40","M-10 90 L 26 60 L 46 76 L 72 42 L 110 54","M-10 64 L 18 34 L 36 50 L 60 16 L 110 26"],  // dragonfly darting
+  blade:["M18 -10 L 82 110","M11 -10 L 75 110","M25 -10 L 89 110"],                                                // the sword
+};
+let SQ=null;
+const sqById=id=>SQUADRONS.find(s=>s.id===id)||SQUADRONS[0];
+const crestSrc=s=>`assets/crests/${s.id}.png`;
+// stand-in badge (naval crown, name plate, rope ring) for copies without the badge files
+function badgeSVG(s){
+  const a=s.c[0], d=s.c[2];
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 262"><defs><radialGradient id="f" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="${a}" stop-opacity=".55"/><stop offset="1" stop-color="#0a1730"/></radialGradient><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e3a1"/><stop offset=".5" stop-color="#d4a84a"/><stop offset="1" stop-color="#8a6620"/></linearGradient></defs>
+<g fill="url(#g)" stroke="#5a4214" stroke-width="1.2"><path d="M52 62 L148 62 L144 48 L56 48 Z"/><path d="M60 47 L66 20 L78 47 Z"/><path d="M90 47 L100 12 L110 47 Z"/><path d="M122 47 L134 20 L140 47 Z"/><rect x="80" y="30" width="7" height="17"/><rect x="113" y="30" width="7" height="17"/><circle cx="100" cy="10" r="4"/></g>
+<rect x="58" y="64" width="84" height="28" rx="2" fill="#fbf3dc" stroke="url(#g)" stroke-width="4"/><text x="100" y="86" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="22" fill="#1b1b1b">${s.id}</text>
+<circle cx="100" cy="172" r="74" fill="url(#g)"/><circle cx="100" cy="172" r="74" fill="none" stroke="#6b4e16" stroke-width="10" stroke-dasharray="5 4" opacity=".55"/><circle cx="100" cy="172" r="64" fill="url(#f)" stroke="#5a4214" stroke-width="1.5"/>
+<path d="M40 196 q15 -9 30 0 t30 0 t30 0 t30 0 V236 H40Z" fill="#fff" opacity=".85" clip-path="circle(64px at 100px 172px)"/><path d="M40 212 q15 -9 30 0 t30 0 t30 0 t30 0" fill="none" stroke="${a}" stroke-width="5"/>
+<text x="100" y="170" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-weight="700" font-size="30" fill="#fff" opacity=".92">NAS</text></svg>`;
+  return "data:image/svg+xml,"+encodeURIComponent(svg);
+}
+const RN_FALLBACK="data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 287 347"><rect width="287" height="347" fill="#0a1a3a"/><path d="M40 40 Q140 20 250 50 L250 140 Q150 115 40 140 Z" fill="#fff"/><path d="M40 82 Q140 64 250 93 L250 104 Q140 76 40 95Z" fill="#c8102e"/><path d="M135 32 L148 30 L148 130 L135 133Z" fill="#c8102e"/><rect x="40" y="40" width="80" height="46" fill="#012169"/><text x="143" y="220" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-weight="800" font-size="58" fill="#fff">ROYAL</text><text x="143" y="282" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-weight="800" font-size="58" fill="#fff">NAVY</text><rect y="322" width="287" height="25" fill="#c8102e"/></svg>`);
+function setCrestImg(img,s){ img.onerror=()=>{ img.onerror=null; img.src=badgeSVG(s); }; img.src=crestSrc(s); img.alt=`${s.full} badge`; }
+function buildFleet(){
+  $("sqGroups").innerHTML=SQ_GROUPS.map(g=>`<section><div class="sqgh"><span class="tag navy"><span>${esc(g.tag)}</span></span><span class="rule"></span><small>${esc(g.note)}</small></div>
+    <div class="sqlist">${SQUADRONS.filter(s=>s.group===g.id).map(s=>`
+      <button class="sq" data-sq="${s.id}" style="--sa:${s.c[0]}" aria-label="${esc(s.full)}${s.nick?", "+esc(s.nick):""}">
+        <img alt="${esc(s.full)} badge">
+        <span><span class="no"><b>${s.id}</b><span>${esc(s.nick||"Naval Air Squadron")}</span></span>
+          <span class="rl" style="display:block">${esc(s.role)}</span>
+          <span class="mt" style="display:block">${esc(s.motto)}</span>
+          <span class="bs">${esc(s.base)} · ${esc(s.type)}</span></span>
+        <svg class="go" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>`).join("")}</div></section>`).join("");
+  $("sqGroups").querySelectorAll(".sq").forEach(b=>{ setCrestImg(b.querySelector("img"),sqById(b.dataset.sq)); b.onclick=()=>chooseSquadron(b.dataset.sq,b.querySelector("img")); });
+  const rn=$("rnLogo"); rn.onerror=()=>{ rn.onerror=null; rn.src=RN_FALLBACK; }; rn.src="assets/crests/rn.png";
+}
+function clearLoaded(){
+  SLOT_KEYS.forEach(k=>{ const r=LD[k].rec; if(r){ (r.audio||[]).forEach(dropClip); if(r.videoUrl) URL.revokeObjectURL(r.videoUrl); } LD[k]={st:"empty"}; renderSlot(k); });
+  resetViewer(); DATA=null; setSteps(1); updateGo();
+}
+function setSquadron(id){
+  const s=sqById(id), changed=SQ&&SQ.id!==s.id;
+  SQ=s;
+  if(changed) clearLoaded();                       // recordings belong to the squadron they were loaded under
+  if(DATA&&!DATA.local&&s.id!=="814") DATA=null;   // the sortie built on this computer is 814's
+  const r=document.documentElement.style;
+  r.setProperty("--tiger",s.c[0]); r.setProperty("--tiger2",s.c[1]); r.setProperty("--ember",s.c[2]);
+  const ps=document.querySelectorAll("#strike path"), m=MOTIFS[s.motif];
+  ps.forEach((p,i)=>p.setAttribute("d",m[i%3]));
+  $("hFormal").innerHTML=`<i></i>Royal Navy · ${esc(s.full)}<i></i>`;
+  $("hTitle").textContent=s.title;
+  $("hKicker").textContent=`${s.type}${s.nick&&s.nick!==s.title?" · "+s.nick:""} · Crew Gaze Telemetry`;
+  $("hMotto").textContent=s.motto;
+  $("optSortieD").textContent=s.sortieLine;
+  $("simSub").textContent=`Merlin ${s.mark} simulator · ${s.id} NAS`;
+  $("loadSub").textContent=`${s.id} NAS · pilot and aircrewman recordings`;
+  document.title=`${s.id} ${s.nick||"NAS"} · Merlin ${s.mark} Crew Gaze`;
+  setCrestImg($("crest"),s);
+  try{ localStorage.setItem("merlin-squadron",s.id); }catch(_){}
+  updateHomeStatus(); updateGo();
+}
+const reduceMotion=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function flyCrest(src,from,to,ms){
+  const fly=new Image(); fly.className="flycrest"; fly.src=src; fly.alt="";
+  Object.assign(fly.style,{left:from.left+"px",top:from.top+"px",width:from.width+"px",height:from.height+"px"});
+  document.body.appendChild(fly);
+  const an=fly.animate([
+    {left:from.left+"px",top:from.top+"px",width:from.width+"px",height:from.height+"px",transform:"rotate(0deg) scale(1)"},
+    {offset:.55,transform:"rotate(-7deg) scale(1.1)"},
+    {left:to.left+"px",top:to.top+"px",width:to.width+"px",height:to.height+"px",transform:"rotate(0deg) scale(1)"}],
+    {duration:reduceMotion()?1:ms,easing:"cubic-bezier(.7,0,.2,1)",fill:"forwards"});
+  return {fly,an};
+}
+// fleet -> squadron page: the badge flies up into the crest position as the page tears open
+function chooseSquadron(id,img){
+  if(busy) return;
+  if(loadBusy&&SQ&&SQ.id!==id){ toast("Recordings are still being analysed for "+SQ.id+" NAS. Let it finish first."); return; }
+  setSquadron(id);
+  const a=img.getBoundingClientRect(), H=Math.min(innerHeight*.24,212), W=H*a.width/a.height;
+  document.body.classList.add("crest-hold","crest-snap");
+  img.style.visibility="hidden";
+  const {fly,an}=flyCrest(img.currentSrc||img.src,a,{left:innerWidth/2-W/2,top:innerHeight*.08,width:W,height:H},1250);
+  go("home");
+  an.onfinish=()=>{ document.body.classList.remove("crest-hold"); requestAnimationFrame(()=>requestAnimationFrame(()=>{ fly.remove(); img.style.visibility=""; document.body.classList.remove("crest-snap"); })); };
+}
+// squadron page -> fleet: the crest flies back into its place in the list
+function backToFleet(){
+  if(busy) return;
+  const c=$("crest"), a=c.getBoundingClientRect(), id=SQ.id;
+  document.body.classList.add("crest-hold","crest-snap");
+  go("fleet");
+  setTimeout(()=>{
+    const t=document.querySelector(`.sq[data-sq="${id}"] img`);
+    if(!t||!a.width){ document.body.classList.remove("crest-hold","crest-snap"); return; }
+    t.style.visibility="hidden";
+    const {fly,an}=flyCrest(c.currentSrc||c.src,a,t.getBoundingClientRect(),950);
+    an.onfinish=()=>{ t.style.visibility=""; fly.remove(); document.body.classList.remove("crest-hold","crest-snap"); };
+  },250);
+}
+$("crest").addEventListener("click",()=>{ if(document.body.classList.contains("inner")) go("home"); });
+
 /* ---------------------------------------------------------------- boot */
 (function boot(){
+  setBodyFor("fleet");
   buildSlots();
+  buildFleet();
+  let saved=null; try{ saved=localStorage.getItem("merlin-squadron"); }catch(_){}
+  setSquadron(saved||"814");
   requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.add("ready")));
   const h=location.hash.replace("#","");
-  if(h==="sortie"||h==="sim"||h==="load") setTimeout(()=>go(h,true),60);
+  if(h==="home"||h==="sortie"||h==="sim"||h==="load") setTimeout(()=>go(h,true),60);
 })();
 </script>
 </body>

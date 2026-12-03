@@ -13,7 +13,8 @@ The small local server lets the browser jump around inside the large scene video
 
 ## What is in it
 
-- **Home:** the Merlin, the 814 crest, and two routes: Simulation (in development) and Sortie.
+- **Squadrons:** the first page lists the Royal Navy's Merlin squadrons under the Royal Navy logo: 814, 820 and 824 (Merlin Mk2, RNAS Culdrose) and 845 and 846 (Commando Merlin Mk4, RNAS Yeovilton). Clicking a badge flies it into place and opens that squadron's page.
+- **Squadron page:** the squadron's badge, motto and colours, and two routes: Simulation (in development) and Sortie. Each squadron has its own page transition (814 claws, 820 waves, 824 a wingbeat, 845 a dragonfly's dart, 846 a sword stroke). **All squadrons** goes back. The recordings, analysis, scoring and debrief are the same for every squadron; recordings loaded under one squadron are cleared when another is chosen, and the sortie built on this computer by `tools/build_sortie.py` is offered under 814.
 - **Load sortie:** the first step of Sortie. Drop the pilot's and the aircrewman's Neon export folders on their cards (or one folder holding both) and press **Analyse and open sortie**. Everything is read in the browser; nothing is uploaded.
 - **Sortie:** start lights, then both onboard views in sync. Live gaze, fixations and scan path; a crew timing tower with shared vessel attention over the last 30 seconds; a 60-second telemetry trace; and an analyst panel for each crew member.
 - **Debrief:** at the bottom of the Sortie page. A cockpit-style summary of the whole crew window (dials, sector times, head-to-head bars, a full trace) and training notes that link the numbers to published research.
@@ -43,6 +44,10 @@ Browser labels agree with the Python builder's about 9 times in 10 (sectors matc
 3. Refresh the page.
 
 The builder needs Python 3.8 or later. Area labels need `opencv-python` and `numpy` (`pip install -r requirements.txt`); without them everything else still builds.
+
+## Badges
+
+The squadron badges and the Royal Navy logo are Crown copyright. They are kept on this computer in `assets/crests/` (`814.png`, `820.png`, `824.png`, `845.png`, `846.png`, `rn.png`) and are not published with the code; copies without them, such as GitHub Pages, show a drawn stand-in badge. To use better artwork, replace those files with PNGs of the same names (transparent background, about 600 px tall).
 
 ## How it works
 
