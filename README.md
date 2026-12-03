@@ -47,7 +47,7 @@ The builder needs Python 3.8 or later. Area labels need `opencv-python` and `num
 
 ## Badges
 
-The squadron badges and the Royal Navy logo are Crown copyright. They are kept on this computer in `assets/crests/` (`814.png`, `820.png`, `824.png`, `845.png`, `846.png`, `rn.png`) and are not published with the code; copies without them, such as GitHub Pages, show a drawn stand-in badge. To use better artwork, replace those files with PNGs of the same names (transparent background, about 600 px tall).
+The squadron badges and the Royal Navy logo in `crests/` (`814.png`, `820.png`, `824.png`, `845.png`, `846.png`, `rn.png`) are the official images from Wikipedia, where they are marked Crown copyright and used under fair use. They are published with the site so every copy shows the real badges; a drawn stand-in appears only if a file fails to load. To use better artwork, replace those files with PNGs of the same names (transparent background, about 600 px tall).
 
 ## How it works
 
@@ -62,7 +62,7 @@ The squadron badges and the Royal Navy logo are Crown copyright. They are kept o
 ## GitHub Pages
 
 The repository contains viewer source and documentation only. The `.gitignore`
-keeps all images, Neon exports, scene videos, `assets/sortie_data.js` (derived
+keeps all other images, Neon exports, scene videos, `assets/sortie_data.js` (derived
 gaze data), phone photos, documents and generated build files on this computer.
 The Pages workflow adds an empty data stub to the published copy, which uses
 CSS-only backgrounds. On that copy a sortie is viewed by loading the recordings

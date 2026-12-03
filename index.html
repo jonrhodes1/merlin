@@ -2300,8 +2300,8 @@ window.addEventListener("resize",()=>{ if(S) audioClips().forEach(placeClip); })
    The Royal Navy's Merlin squadrons. The first page lists them; choosing one
    themes the rest of the app (colours, badge, motto, page transition). The
    recordings, analysis and debrief work the same for every squadron.
-   Badges are the official squadron badges, kept on this computer in
-   assets/crests (not published); a drawn badge stands in where they are missing. */
+   Badges are the official squadron badges and Royal Navy logo (from Wikipedia)
+   in crests/; a drawn badge stands in only if a file fails to load. */
 const SQUADRONS=[
   {id:"814",group:"hm2",title:"Flying Tigers",nick:"Flying Tigers",full:"814 Naval Air Squadron",mark:"Mk2",type:"Merlin Mk2",
    role:"Anti-submarine warfare",base:"RNAS Culdrose",motto:"In hoc signo vinces",c:["#ff7a1a","#ffad3b","#e5530b"],motif:"claw",
@@ -2333,7 +2333,7 @@ const MOTIFS={
 };
 let SQ=null;
 const sqById=id=>SQUADRONS.find(s=>s.id===id)||SQUADRONS[0];
-const crestSrc=s=>`assets/crests/${s.id}.png`;
+const crestSrc=s=>`crests/${s.id}.png`;
 // stand-in badge (naval crown, name plate, rope ring) for copies without the badge files
 function badgeSVG(s){
   const a=s.c[0], d=s.c[2];
@@ -2366,7 +2366,7 @@ function buildFleet(){
   $("fLivery").innerHTML=SQUADRONS.map((s,i)=>`<b style="--lc:${s.c[0]};--i:${i}"></b>`).join("");
   const bases=new Set(SQUADRONS.map(s=>s.base)).size, marks=new Set(SQUADRONS.map(s=>s.type)).size;
   $("fStats").innerHTML=[[SQUADRONS.length,"Squadrons"],[bases,"Air stations"],[marks,"Merlin variants"]].map(([n,l])=>`<span><b>${n}</b><small>${l}</small></span>`).join("");
-  const rn=$("rnLogo"); rn.onerror=()=>{ rn.onerror=null; rn.src=RN_FALLBACK; }; rn.src="assets/crests/rn.png";
+  const rn=$("rnLogo"); rn.onerror=()=>{ rn.onerror=null; rn.src=RN_FALLBACK; }; rn.src="crests/rn.png";
 }
 function clearLoaded(){
   SLOT_KEYS.forEach(k=>{ const r=LD[k].rec; if(r){ (r.audio||[]).forEach(dropClip); if(r.videoUrl) URL.revokeObjectURL(r.videoUrl); } LD[k]={st:"empty"}; renderSlot(k); });
