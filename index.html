@@ -931,7 +931,7 @@ function play(){
   const l=$("live");l.className="livepill on";l.querySelector("span").textContent="Live";
 }
 function pause(){
-  P.playing=false; live.forEach(p=>{if(p.v&&!p.v.paused)p.v.pause();}); audioClips().forEach(c=>{if(c.el&&!c.el.paused)c.el.pause();});
+  P.playing=false; live.forEach(p=>{if(p.v&&!p.v.paused)p.v.pause();}); audioClips().forEach(haltNote);
   $("icoPlay").classList.remove("hidden");$("icoPause").classList.add("hidden");$("bPlay").setAttribute("aria-label","Play");
   const l=$("live");l.className="livepill off";l.querySelector("span").textContent="Paused";
   render(true);
@@ -1859,7 +1859,7 @@ function assembleSortie(keys){
     crewStartS:Math.round(Math.max(...ps.map(p=>p.startUs-t0))/1000)/1000}]};
 }
 function resetViewer(){
-  pauseAll(); cancelLights(); audioClips().forEach(c=>{ if(c.el) c.el.pause(); });
+  pauseAll(); cancelLights(); audioClips().forEach(haltNote);
   live.forEach(p=>{ if(p.v){ p.v.removeAttribute("src"); p.v.load(); } });
   S=null; parts=[]; live=[]; P.started=false; P.t=0;
   $("sortieSel").classList.add("hidden"); $("stage").innerHTML="";
@@ -2022,7 +2022,7 @@ function parseTime(v){
 // placements are remembered per recording (its start time) and file name
 const clipKey=c=>`merlin-audio|${c.recKey}|${c.fname}`;
 function saveClip(c){ try{ localStorage.setItem(clipKey(c),String(c.startS)); }catch(_){} }
-function dropClip(c){ if(!c) return; if(c.el){ c.el.pause(); c.el.removeAttribute("src"); c.el.load(); } if(c.file) URL.revokeObjectURL(c.url); }
+function dropClip(c){ if(!c) return; stopNode(c); c.buf=null; if(c.el){ c.el.pause(); c.el.removeAttribute("src"); c.el.load(); } if(c.file) URL.revokeObjectURL(c.url); }
 function audioDur(url){ return new Promise(res=>{ const a=new Audio(); let f=false; const d=v=>{ if(!f){ f=true; a.removeAttribute("src"); res(v); } };
   a.preload="metadata"; a.onloadedmetadata=()=>d(isFinite(a.duration)?a.duration:0); a.onerror=()=>d(-1); setTimeout(()=>d(0),10000); a.src=url; }); }
 // one clip from a chosen file, or from a file next to the page (sortie data built by tools/build_sortie.py)
@@ -2033,6 +2033,7 @@ async function makeClip({file,src,recKey}){
   const c={id:"a"+(++clipSeq),file:file||null,src:src||null,url,fname,name,dur,recKey,startS:0};
   let saved=null; try{ saved=localStorage.getItem(clipKey(c)); }catch(_){}
   c.startS=saved!=null&&isFinite(+saved)?+saved:(AUDIO_DEFAULT_START[name.toLowerCase()]??0);
+  decodeClip(c);                                                   // in the background; ready well before it is needed
   return c;
 }
 async function addClips(list,files,recKey){
@@ -2072,7 +2073,7 @@ function audioChanged(){ if(S) buildAudioLane(); }
 function setNotes(on){
   opt.notes=on;
   $("notesSeg").querySelectorAll("button").forEach(b=>b.classList.toggle("on",(b.dataset.n==="1")===on));
-  if(!on) audioClips().forEach(c=>{ if(c.el&&!c.el.paused) c.el.pause(); });
+  if(!on) audioClips().forEach(haltNote);
   else unlockAudio();
 }
 $("notesSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>setNotes(b.dataset.n==="1"));
@@ -2102,7 +2103,6 @@ function buildAudioLane(){
   if(!cs.length){ $("aRead").textContent=opt.notes?"No audio yet":"Audio off"; return; }
   if(!P.dur) return;
   cs.forEach(c=>{
-    if(!c.el){ c.el=new Audio(); c.el.preload="auto"; c.el.src=c.url; c.el.addEventListener("error",()=>{ c.broken=true; toast(`${c.name} could not be played by this browser.`,5000); }); }
     const d=document.createElement("div");
     d.className="aclip"; d.tabIndex=0; d.style.setProperty("--ac",c.part.col||"#ff7a1a");
     d.innerHTML=`<span class="wv" aria-hidden="true"><i style="height:6px"></i><i style="height:12px"></i><i style="height:8px"></i><i style="height:14px"></i></span><span>${esc(c.part.code)} · ${esc(c.name)}</span>`;
@@ -2126,51 +2126,90 @@ function buildNoteJumps(){ audioClips().forEach(c=>{ const b=$("noteJumps").quer
 function moveClip(c,startS){
   const lo=0, hi=Math.max(0,Math.min(c.part.durS,P.dur-c.part.offsetS)-0.5);   // keep it within this crew member's video
   c.startS=Math.round(clamp(startS,lo,hi)*10)/10; placeClip(c); showClip(c);
-  if(c.el&&!c.el.paused) c.el.pause();                                // resync on the next frame
+  haltNote(c);                                                     // restarts in the right place on the next frame
   const inp=document.querySelector(`[data-astart="${c.id}"]`); if(inp) inp.value=fmtT(c.startS);
 }
 function placeClip(c){ if(!c.dom||!P.dur) return; const a=c.part.offsetS+c.startS; c.dom.style.left=(a/P.dur*100)+"%"; c.dom.style.width=(Math.max(0,Math.min(c.dur,P.dur-a))/P.dur*100)+"%"; }
-function showClip(c){ $("aRead").textContent=`${c.name} · starts ${fmtT(c.startS)} in ${c.part.code} video`; }
+function showClip(c){ $("aRead").textContent=`${c.name} · starts ${fmtT(c.startS)} in ${c.part.code} video`+(!c.buf&&!c.noDecode?" · preparing audio":""); }
 
-/* Browsers only let a page start sound after a click or key press. Each audio
-   element is started (silently) and stopped inside the first click or key press,
-   which allows the sortie clock to start and stop it from then on. */
-function unlockAudio(){
+/* Audio notes play through Web Audio: each note is decoded into memory once and
+   started at the exact point needed, so playback doesn't depend on streaming,
+   seeking, file types or the server. Browsers only allow sound after a click or
+   key press, so the audio engine is switched on by the first one anywhere on the
+   page and then stays on. A plain audio element is the fallback when a note
+   cannot be decoded (for example when the page is opened as a file). */
+let actx=null, aout=null, blockedToast=0;
+function audioCtx(){
+  if(!actx){ const C=window.AudioContext||window.webkitAudioContext; if(!C) return null;
+    actx=new C(); aout=actx.createGain(); aout.connect(actx.destination); }
+  return actx;
+}
+function audioOn(){ const ctx=audioCtx(); if(ctx&&ctx.state!=="running"){ const r=ctx.resume(); if(r&&r.catch) r.catch(()=>{}); } }
+["pointerdown","mousedown","click","keydown","touchend"].forEach(t=>document.addEventListener(t,()=>{ audioOn(); unlockFallback(); },true));
+const unlockAudio=()=>{ audioOn(); unlockFallback(); };
+async function decodeClip(c){
+  try{
+    const ab=c.file?await c.file.arrayBuffer():await (await fetch(c.url)).arrayBuffer();
+    const ctx=audioCtx();
+    c.buf=await new Promise((res,rej)=>{ const pr=ctx.decodeAudioData(ab,res,rej); if(pr&&pr.then) pr.then(res,rej); });
+  }catch(e){ console.warn("Audio note will stream instead of decoding:",c.name,e); c.noDecode=true; }
+  if(c.dom&&$("aRead").textContent.startsWith(c.name)) showClip(c);
+}
+function stopNode(c){ if(c.node){ const n=c.node; c.node=null; try{ n.stop(); }catch(_){} n.disconnect(); } }
+function startNode(c,at){
+  stopNode(c);
+  const ctx=audioCtx(), n=ctx.createBufferSource();
+  n.buffer=c.buf; n.playbackRate.value=P.rate; n.connect(aout);
+  n.start(0,clamp(at,0,c.buf.duration)); c.node=n; c.t0=ctx.currentTime; c.at0=at; c.nodeRate=P.rate; c.seekAt=performance.now();
+  n.onended=()=>{ if(c.node===n) c.node=null; };
+}
+const nodePos=c=>c.at0+(actx.currentTime-c.t0)*c.nodeRate;
+function haltNote(c){ stopNode(c); if(c.el&&!c.el.paused) c.el.pause(); }
+function heldBack(){
+  if(performance.now()-blockedToast>8000){ blockedToast=performance.now(); toast("The browser is holding back the sound. Click anywhere on the page to hear the audio note.",6000); }
+}
+// fallback element: started silently inside a click so the clock may start it later
+function unlockFallback(){
   audioClips().forEach(c=>{
-    if(!c.el||c.unlocked||c.unlocking||c.broken) return;
-    if(!c.el.paused){ c.unlocked=true; c.blocked=false; return; }      // already playing: nothing to unlock
-    c.unlocking=true; c.el.muted=false; c.el.volume=0;
+    if(c.buf||!c.el||c.unlocked||c.unlocking||c.broken||!c.el.paused) return;
+    c.unlocking=true; c.el.volume=0;
     const pr=c.el.play();
     const done=ok=>{ c.unlocking=false; c.el.volume=1; if(ok){ c.unlocked=true; c.blocked=false; } if(!c.wantPlay) c.el.pause(); };
     if(pr&&pr.then) pr.then(()=>done(true),()=>done(false)); else done(true);
   });
 }
-// Safari only counts some events as a click that allows sound, so listen to all of them
-["pointerdown","mousedown","click","keydown","touchend"].forEach(t=>document.addEventListener(t,()=>{ if(current==="sortie") unlockAudio(); },true));
-let blockedToast=0;
-function seekNote(c,at){ try{ c.el.currentTime=at; }catch(_){} c.seekAt=performance.now(); }
+function fallbackEl(c){
+  if(!c.el){ c.el=new Audio(); c.el.preload="auto"; c.el.src=c.url; c.el.addEventListener("error",()=>{ c.broken=true; toast(`${c.name} could not be played by this browser.`,5000); }); }
+  return c.el;
+}
 function syncAudio(){
   for(const c of audioClips()){
-    if(!c.el||c.broken) continue;
     const at=(P.t-c.part.offsetS-c.startS), on=at>=0&&at<c.dur-0.05;
     c.wantPlay=P.playing&&on&&opt.notes&&!(c.dom&&c.dom.classList.contains("drag"));
-    if(c.dom) c.dom.classList.toggle("on",c.wantPlay&&!c.el.paused&&!c.unlocking);
-    if(c.unlocking) continue;
-    if(c.wantPlay){
-      // a note always plays at full volume, unmuted, at exactly the sortie speed
-      if(c.el.muted) c.el.muted=false;
-      if(c.el.volume!==1) c.el.volume=1;
-      if(c.el.playbackRate!==P.rate) c.el.playbackRate=P.rate;
-      if(c.el.paused){
-        if(c.blocked) continue;                                       // waiting for a click
-        seekNote(c,at);
-        const pr=c.el.play();
-        if(pr&&pr.catch) pr.catch(e=>{ if(e&&e.name==="NotAllowedError"){ c.blocked=true; c.unlocked=false;
-          if(performance.now()-blockedToast>8000){ blockedToast=performance.now(); toast("The browser held back the audio note. Click anywhere on the page to hear it.",6000); } } });
-      } else if(!c.el.seeking&&c.el.readyState>=3&&performance.now()-(c.seekAt||0)>1500&&Math.abs(at-c.el.currentTime)>0.25){
-        seekNote(c,at);                                               // only re-sync once it is playing and settled, so it never loops
-      }
-    } else if(!c.el.paused) c.el.pause();
+    let sounding=false;
+    if(c.buf){                                                         // Web Audio
+      if(c.el&&!c.el.paused) c.el.pause();                             // hand over from the stopgap player
+      const ctx=audioCtx();
+      if(c.wantPlay){
+        if(ctx.state!=="running"){ audioOn(); stopNode(c); heldBack(); }
+        else{
+          if(!c.node||c.nodeRate!==P.rate||(performance.now()-c.seekAt>1000&&Math.abs(nodePos(c)-at)>0.2)) startNode(c,at);
+          sounding=true;
+        }
+      } else stopNode(c);
+    } else if(!c.broken){                                              // audio element: fallback, and stopgap while decoding
+      const el=fallbackEl(c);
+      if(c.unlocking){ /* wait */ }
+      else if(c.wantPlay){
+        if(el.muted) el.muted=false; if(el.volume!==1) el.volume=1; if(el.playbackRate!==P.rate) el.playbackRate=P.rate;
+        if(el.paused){
+          if(!c.blocked){ try{ el.currentTime=at; }catch(_){} c.seekAt=performance.now();
+            const pr=el.play(); if(pr&&pr.catch) pr.catch(e=>{ if(e&&e.name==="NotAllowedError"){ c.blocked=true; c.unlocked=false; heldBack(); } }); }
+        } else if(!el.seeking&&el.readyState>=3&&performance.now()-(c.seekAt||0)>1500&&Math.abs(at-el.currentTime)>0.25){ try{ el.currentTime=at; }catch(_){} c.seekAt=performance.now(); }
+        sounding=!el.paused;
+      } else if(!el.paused) el.pause();
+    }
+    if(c.dom) c.dom.classList.toggle("on",c.wantPlay&&sounding);
   }
 }
 window.addEventListener("resize",()=>{ if(S) audioClips().forEach(placeClip); });

@@ -6,7 +6,7 @@ Designed by Dr Jonathan Rhodes with 814 Naval Air Squadron, the Flying Tigers, R
 
 ## Quick start
 
-1. Double-click `Open_Sortie_Viewer.command` (or run `python3 tools/serve.py` in this folder).
+1. Double-click `Open_Sortie_Viewer.command` (or run `python3 tools/serve.py` in this folder). If an older copy of the viewer is still running, it is replaced so the latest version is served.
 2. Your browser opens at http://localhost:8814. Leave the Terminal window open while you use it; close it to stop.
 
 The small local server lets the browser jump around inside the large scene videos. Opening `index.html` directly also works, but seeking is slower and the cockpit image may not download.
@@ -32,7 +32,7 @@ Keys on the Sortie page: Space play or pause, Left and Right arrows 5 s, comma a
 
 The files are opened by the browser on that computer and are never uploaded, so the viewer shows nothing to anyone who does not have the recordings. To save time on the next load, the browser keeps the area labels only (no video, gaze points or names); **Forget saved analysis** on the Load page clears them. If a folder contains the `_sortie_cache.json` written by `tools/build_sortie.py`, those labels are reused and no scan is needed.
 
-**Audio notes.** Audio files in a crew member's folder (for example `Pilot_Sortie_1/RNAS Culdrose 3.m4a`) are attached to that person, both when the folder is loaded in the browser and when `tools/build_sortie.py` builds the data. More can be added with **+ Add audio file** on a Load card, or **+ Add audio** (or dropping a file on the Audio track) on the Sortie page. Set where each starts in that person's video (minutes:seconds) on the Load card, or drag the clip along the **Audio** track (arrow keys nudge 1 s, Shift+arrow 0.1 s; click a clip to play from its start). Notes play in step with the videos and follow the speed setting; **Analysis audio On/Off** switches them. Browsers only allow sound after a click, so if a note is held back the page says so and the next click starts it. Placements are remembered on that browser. `RNAS Culdrose 3` starts at 12:19 by default.
+**Audio notes.** Audio files in a crew member's folder (for example `Pilot_Sortie_1/RNAS Culdrose 3.m4a`) are attached to that person, both when the folder is loaded in the browser and when `tools/build_sortie.py` builds the data. More can be added with **+ Add audio file** on a Load card, or **+ Add audio** (or dropping a file on the Audio track) on the Sortie page. Set where each starts in that person's video (minutes:seconds) on the Load card, or drag the clip along the **Audio** track (arrow keys nudge 1 s, Shift+arrow 0.1 s; click a clip to play from its start). Notes play in step with the videos and follow the speed setting; **Analysis audio On/Off** switches them. Notes play through Web Audio: each is decoded into memory once (the Audio readout says "preparing audio" until then, and an ordinary audio player stands in meanwhile), and sound is switched on by the first click or key press on the page. If the browser still holds sound back, the page says so. Placements are remembered on that browser. `RNAS Culdrose 3` starts at 12:19 by default.
 
 Browser labels agree with the Python builder's about 9 times in 10 (sectors match closely); small differences come from frame timing and scaling. Use Chrome, Edge or Safari.
 

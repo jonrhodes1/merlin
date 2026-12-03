@@ -10,7 +10,7 @@ the browser can seek inside the large scene videos, then opens the page.
 
 Stop it with Ctrl+C (or close the Terminal window).
 """
-import argparse, http.server, os, re, socketserver, sys, threading, webbrowser
+import argparse, http.server, os, re, signal, socketserver, subprocess, sys, threading, time, webbrowser
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -84,6 +84,28 @@ class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
     allow_reuse_address = True
 
 
+def stop_old_viewer(port):
+    """An older copy of this viewer left running keeps serving old code, and a
+    new launch would only reopen the browser on it. Stop it, but only if the
+    process holding the port is this viewer's serve.py."""
+    try:
+        pids = subprocess.run(["lsof", "-ti", f"tcp:{port}", "-sTCP:LISTEN"], capture_output=True, text=True).stdout.split()
+    except OSError:
+        return False
+    stopped = False
+    for pid in pids:
+        try:
+            cmd = subprocess.run(["ps", "-o", "command=", "-p", pid], capture_output=True, text=True).stdout
+        except OSError:
+            continue
+        if "serve.py" in cmd and int(pid) != os.getpid():
+            os.kill(int(pid), signal.SIGTERM)
+            stopped = True
+    if stopped:
+        time.sleep(0.8)
+    return stopped
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8814)
@@ -92,6 +114,14 @@ def main():
     try:
         srv = Server(("127.0.0.1", a.port), Handler)
     except OSError:
+        srv = None
+        if stop_old_viewer(a.port):
+            print("Replaced an older copy of the viewer that was still running.")
+            try:
+                srv = Server(("127.0.0.1", a.port), Handler)
+            except OSError:
+                srv = None
+    if srv is None:
         url = f"http://localhost:{a.port}/"
         print(f"Port {a.port} is already in use: the viewer is probably already running at {url}")
         if not a.no_open:
