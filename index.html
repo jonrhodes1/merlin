@@ -958,7 +958,11 @@ function tick(now){
       if(p.v.paused&&p.loaded){ try{p.v.currentTime=want;}catch(_){} const pr=p.v.play();if(pr&&pr.catch)pr.catch(()=>{});updateMsg(p);}
       if(p===master){ if(p.v.playbackRate!==P.rate)p.v.playbackRate=P.rate; return; }
       const drift=want-p.v.currentTime;
-      if(Math.abs(drift)>0.35){ try{p.v.currentTime=want;}catch(_){} }
+      if(!p.v.muted){                                   // its sound is on: Safari goes silent while the speed keeps changing,
+        if(p.v.playbackRate!==P.rate) p.v.playbackRate=P.rate;   // so hold a steady speed and only jump when well out
+        if(Math.abs(drift)>0.35&&!p.v.seeking){ try{p.v.currentTime=want;}catch(_){} }
+      }
+      else if(Math.abs(drift)>0.35){ try{p.v.currentTime=want;}catch(_){} }
       else p.v.playbackRate=P.rate*(1+clamp(drift*0.6,-0.08,0.08));
     });
   }
@@ -2134,14 +2138,17 @@ function showClip(c){ $("aRead").textContent=`${c.name} · starts ${fmtT(c.start
 function unlockAudio(){
   audioClips().forEach(c=>{
     if(!c.el||c.unlocked||c.unlocking||c.broken) return;
-    c.unlocking=true; const v=c.el.volume; c.el.volume=0;
+    if(!c.el.paused){ c.unlocked=true; c.blocked=false; return; }      // already playing: nothing to unlock
+    c.unlocking=true; c.el.muted=false; c.el.volume=0;
     const pr=c.el.play();
-    const done=ok=>{ c.unlocking=false; c.el.volume=v; if(ok){ c.unlocked=true; c.blocked=false; } if(!c.wantPlay) c.el.pause(); };
+    const done=ok=>{ c.unlocking=false; c.el.volume=1; if(ok){ c.unlocked=true; c.blocked=false; } if(!c.wantPlay) c.el.pause(); };
     if(pr&&pr.then) pr.then(()=>done(true),()=>done(false)); else done(true);
   });
 }
-["pointerdown","keydown"].forEach(t=>document.addEventListener(t,()=>{ if(current==="sortie") unlockAudio(); },true));
+// Safari only counts some events as a click that allows sound, so listen to all of them
+["pointerdown","mousedown","click","keydown","touchend"].forEach(t=>document.addEventListener(t,()=>{ if(current==="sortie") unlockAudio(); },true));
 let blockedToast=0;
+function seekNote(c,at){ try{ c.el.currentTime=at; }catch(_){} c.seekAt=performance.now(); }
 function syncAudio(){
   for(const c of audioClips()){
     if(!c.el||c.broken) continue;
@@ -2150,15 +2157,19 @@ function syncAudio(){
     if(c.dom) c.dom.classList.toggle("on",c.wantPlay&&!c.el.paused&&!c.unlocking);
     if(c.unlocking) continue;
     if(c.wantPlay){
+      // a note always plays at full volume, unmuted, at exactly the sortie speed
+      if(c.el.muted) c.el.muted=false;
+      if(c.el.volume!==1) c.el.volume=1;
+      if(c.el.playbackRate!==P.rate) c.el.playbackRate=P.rate;
       if(c.el.paused){
         if(c.blocked) continue;                                       // waiting for a click
-        try{ c.el.currentTime=at; }catch(_){}
-        c.el.playbackRate=P.rate;
+        seekNote(c,at);
         const pr=c.el.play();
         if(pr&&pr.catch) pr.catch(e=>{ if(e&&e.name==="NotAllowedError"){ c.blocked=true; c.unlocked=false;
           if(performance.now()-blockedToast>8000){ blockedToast=performance.now(); toast("The browser held back the audio note. Click anywhere on the page to hear it.",6000); } } });
-      } else { const drift=at-c.el.currentTime;                     // same rule as the second video: nudge speed, jump if far out
-        if(Math.abs(drift)>0.35){ try{ c.el.currentTime=at; }catch(_){} } else c.el.playbackRate=P.rate*(1+clamp(drift*0.6,-0.08,0.08)); }
+      } else if(!c.el.seeking&&c.el.readyState>=3&&performance.now()-(c.seekAt||0)>1500&&Math.abs(at-c.el.currentTime)>0.25){
+        seekNote(c,at);                                               // only re-sync once it is playing and settled, so it never loops
+      }
     } else if(!c.el.paused) c.el.pause();
   }
 }
