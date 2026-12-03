@@ -359,6 +359,29 @@ select.sel{appearance:none;-webkit-appearance:none;background:#050b18 url("data:
 .lnote ol{margin:0;padding-left:18px}
 .lnote li{margin:3px 0}
 .slot.over{outline:2px solid var(--tiger);outline-offset:2px}
+.alab{align-self:center}
+.alane{position:relative;height:34px;background:#050b18;border:1px solid var(--line2);touch-action:none}
+.alane .ahead{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:#fff;opacity:.7;pointer-events:none}
+.aclip{position:absolute;top:3px;bottom:3px;min-width:70px;display:flex;align-items:center;gap:6px;padding:0 8px;overflow:hidden;white-space:nowrap;cursor:grab;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--ac,#ff7a1a) 45%,transparent),color-mix(in srgb,var(--ac,#ff7a1a) 16%,transparent));border-left:3px solid var(--ac,#ff7a1a);font:700 11.5px var(--f1font);letter-spacing:.08em;text-transform:uppercase;color:#fff;user-select:none}
+.aclip:hover,.aclip:focus-visible{background:linear-gradient(90deg,color-mix(in srgb,var(--ac,#ff7a1a) 65%,transparent),color-mix(in srgb,var(--ac,#ff7a1a) 25%,transparent))}
+.aclip.drag{cursor:grabbing;box-shadow:0 0 0 2px #fff6}
+.aclip.on::after{content:"";position:absolute;right:6px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#2ee36b;box-shadow:0 0 8px #2ee36b}
+.aclip .wv{display:flex;gap:2px;align-items:center;height:14px;opacity:.8}
+.aclip .wv i{width:2px;background:#fff}
+.aread{font:600 12px var(--f1font);color:var(--gold2);letter-spacing:.08em;text-align:right;min-width:150px}
+.anotes{display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--line)}
+.anotes .ah{display:flex;align-items:center;gap:10px;font:700 12px var(--f1font);letter-spacing:.14em;text-transform:uppercase;color:#cfd8e2}
+.anotes .ah .sp{flex:1}
+.arow{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;background:#050b18;border:1px solid var(--line);padding:8px 10px}
+.arow .an{font:700 13px var(--f1font);letter-spacing:.04em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arow .an small{display:block;font:500 11.5px Inter;color:var(--muted);letter-spacing:0}
+.arow label{display:flex;align-items:center;gap:6px;font:700 11px var(--f1font);letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.arow input{width:78px;background:#0b1527;border:1px solid var(--line2);color:var(--ink);padding:5px 8px;font:700 14px var(--f1font);letter-spacing:.04em}
+.arow input:focus{outline:2px solid var(--tiger2);outline-offset:1px}
+.arow .ax{background:none;border:0;color:var(--muted);cursor:pointer;font-size:18px;line-height:1;padding:2px 6px}
+.arow .ax:hover{color:#ffb3ad}
+.anotes .aempty{color:var(--faint);font-size:13px}
 .linkbtn{background:none;border:0;padding:0;color:#8fdcff;cursor:pointer;text-decoration:underline;font:inherit}
 
 /* simulation */
@@ -569,6 +592,9 @@ kbd{font:700 11px var(--f1font);border:1px solid var(--line2);border-bottom-widt
         <div class="time mono"><span id="tNow">00:00</span> <small>/ <span id="tDur">00:00</span></small></div>
         <div class="clock mono" id="tClock">--:--:--</div>
       </div>
+      <span class="lbl alab hidden" id="aLab">Audio</span>
+      <div class="alane hidden" id="aLane" aria-label="Audio notes. Drag a clip to move it; arrow keys nudge it."><div class="ahead" id="aHead"></div></div>
+      <div class="aread mono hidden" id="aRead"></div>
       <div class="trow">
         <span class="lbl">Speed</span>
         <div class="seg" id="speedSeg"><button data-r="0.25"><span>0.25x</span></button><button data-r="0.5"><span>0.5x</span></button><button data-r="1" class="on"><span>1x</span></button><button data-r="2"><span>2x</span></button></div>
@@ -578,8 +604,9 @@ kbd{font:700 11px var(--f1font);border:1px solid var(--line2);border-bottom-widt
         <label class="tog"><input type="checkbox" id="optPath" checked>Scan path</label>
         <label class="tog"><input type="checkbox" id="optFix" checked>Fixations</label>
         <label class="tog"><input type="checkbox" id="optArea" checked>Area labels</label>
+        <label class="tog hidden" id="optNotesWrap"><input type="checkbox" id="optNotes" checked>Audio notes</label>
       </div>
-      <div class="trow jrow"><span class="lbl">Jump to</span><span id="jumps"></span><span class="sp"></span><button class="jump cj" id="toDebrief"><i></i>Sortie debrief</button></div>
+      <div class="trow jrow"><span class="lbl">Jump to</span><span id="jumps"></span><span id="noteJumps" style="display:flex;flex-wrap:wrap;gap:6px"></span><span class="sp"></span><button class="jump cj" id="toDebrief"><i></i>Sortie debrief</button></div>
     </div>
 
     <div class="telem panel cut lift l4">
@@ -704,7 +731,7 @@ const isPilot=p=>/^(pilot|p1|p2)$/.test(p.role);
 
 let S=null, parts=[], live=[];
 const P={t:0,playing:false,rate:1,last:0,sound:null,lastSay:0,lastTel:0,started:false,dur:0,crewStart:0};
-const opt={path:true,fix:true,area:true};
+const opt={path:true,fix:true,area:true,notes:true};
 const sortieList=()=> (DATA&&DATA.sorties)||[];
 
 function prepareSortie(){
@@ -731,7 +758,7 @@ function buildSortie(){
   $("crewNote").textContent= live.length>=2 ? "Both views on one clock" : (live.length? "Second view to come":"No recordings yet");
   $("telKey").innerHTML=live.map(p=>`<span class="k"><i style="background:${p.col}"></i>${esc(p.label)}</span>`).join("");
   P.dur=S.durS||0; P.crewStart=S.crewStartS||0; P.t=P.crewStart;
-  buildStage(); buildTower(); buildRadio(); buildTransport(); sizeTelem();
+  buildStage(); buildTower(); buildRadio(); buildTransport(); buildAudioLane(); sizeTelem();
   render(true);
   $("caveatTxt").textContent=CAVEAT;
   renderDebrief();
@@ -833,7 +860,7 @@ $("speedSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{
   $("speedSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
   P.rate=+b.dataset.r; live.forEach(p=>p.v.playbackRate=P.rate);
 });
-["Path","Fix","Area"].forEach(k=>$("opt"+k).onchange=e=>{opt[k.toLowerCase()]=e.target.checked;render(true);});
+["Path","Fix","Area","Notes"].forEach(k=>$("opt"+k).onchange=e=>{opt[k.toLowerCase()]=e.target.checked;render(true);});
 $("bPlay").onclick=()=>{cancelLights();P.playing?pause():play();};
 $("bRestart").onclick=()=>{pause();seekTo(P.crewStart);startLights();};
 $("bBack").onclick=()=>seekTo(P.t-5);
@@ -898,7 +925,7 @@ function play(){
   const l=$("live");l.className="livepill on";l.querySelector("span").textContent="Live";
 }
 function pause(){
-  P.playing=false; live.forEach(p=>{if(p.v&&!p.v.paused)p.v.pause();});
+  P.playing=false; live.forEach(p=>{if(p.v&&!p.v.paused)p.v.pause();}); audioClips().forEach(c=>{if(c.el&&!c.el.paused)c.el.pause();});
   $("icoPlay").classList.remove("hidden");$("icoPause").classList.add("hidden");$("bPlay").setAttribute("aria-label","Play");
   const l=$("live");l.className="livepill off";l.querySelector("span").textContent="Paused";
   render(true);
@@ -929,6 +956,7 @@ function tick(now){
       else p.v.playbackRate=P.rate*(1+clamp(drift*0.6,-0.08,0.08));
     });
   }
+  syncAudio();
   render(false);
 }
 requestAnimationFrame(tick);
@@ -955,7 +983,7 @@ function blinkAt(p,ms){ const i=bsearch(p.blS,ms); return i>=0&&ms<p.blinks[i][0
 function render(force){
   if(!S) return;
   const pc=P.dur?P.t/P.dur*100:0;
-  $("fill").style.width=pc+"%"; $("knob").style.left=pc+"%";
+  $("fill").style.width=pc+"%"; $("knob").style.left=pc+"%"; $("aHead").style.left=pc+"%";
   $("tNow").textContent=fmt(P.t); $("hNow").textContent=fmtT(P.t);
   if(live.length){ const s=new Date(Number(BigInt(S.startNs)/1000000n)+P.t*1000).toLocaleTimeString("en-GB"); $("tClock").textContent=s+" LOCAL"; $("hClock").textContent=s; }
   live.forEach(drawPart);
@@ -1811,7 +1839,7 @@ function assembleSortie(keys){
       recName:(r.info.template_data||{}).recording_name||"",
       gazeHz:GAZE_HZ,gxA:r.gx,gyA:r.gy,fix,blinks:r.blinks,imuHz:IMU_HZ,headA:r.head,
       aoiHz:AOI_HZ,aoiA:a?a.lab:null,visA:a?a.vis:null,chapters:a?chaptersFromVis(a.vis):[],
-      fixS:fix.map(f=>f[0]),blS:r.blinks.map(b=>b[0]),_dec:true};
+      fixS:fix.map(f=>f[0]),blS:r.blinks.map(b=>b[0]),_dec:true,audio:r.audio||[]};
   });
   const t0=Math.min(...ps.map(p=>p.startUs)), t1=Math.max(...ps.map(p=>p.startUs+p.durS*1e6));
   ps.forEach(p=>{ p.offsetS=Math.round((p.startUs-t0)/100)/1e4; p.chapters=p.chapters.map(([a,b])=>[a+p.offsetS,b+p.offsetS]); });
@@ -1821,7 +1849,7 @@ function assembleSortie(keys){
     crewStartS:Math.round(Math.max(...ps.map(p=>p.startUs-t0))/1000)/1000}]};
 }
 function resetViewer(){
-  pauseAll(); cancelLights();
+  pauseAll(); cancelLights(); audioClips().forEach(c=>{ if(c.el) c.el.pause(); });
   live.forEach(p=>{ if(p.v){ p.v.removeAttribute("src"); p.v.load(); } });
   S=null; parts=[]; live=[]; P.started=false; P.t=0;
   $("sortieSel").classList.add("hidden"); $("stage").innerHTML="";
@@ -1851,6 +1879,7 @@ function renderSlot(key){
       <div><div class="fold">${esc(r.folder)}</div><div class="meta">Recorded ${esc(when)} · ${fmt(r.durMs/1000)} long · ${r.fix.length.toLocaleString("en-GB")} fixations</div></div>
       <ul class="checks">${ck(true,"Gaze")}${ck(true,"Scene video")}${ck(r.has.fix,"Fixations")}${ck(r.has.blinks,"Blinks")}${ck(r.has.imu,"Head movement")}${ck(!!r.areas,areaTxt)}</ul>
       ${s.warn?`<div class="serr">${esc(s.warn)}</div>`:""}
+      ${audioHTML(key)}
       ${pr}
       <div class="sacts">${loadBusy?"":`<button class="topbtn" data-pick><span>Change folder</span></button>`}</div>
     </div>`;
@@ -1891,21 +1920,30 @@ async function takeFiles(key,listP){
   LD[key]={st:"reading"}; renderSlot(key); updateGo();
   let list; try{ list=await listP; }catch(_){ LD[key]={st:"error",err:"The browser could not read that folder. Try the Choose folder button instead."}; renderSlot(key); return updateGo(); }
   const exps=findExports(list);
+  if(!exps.length&&list.length&&list.every(o=>isAudio(o.file)||/(^|\/)\./.test(o.path))){   // only audio dropped: add it as notes
+    LD[key]=prev; renderSlot(key); updateGo();
+    if(!(prev&&prev.rec)){ toast("Add the recording folder first, then the audio."); return; }
+    return addAudio(key,list.map(o=>o.file).filter(isAudio));
+  }
   let assign={};
   if(!exps.length){ LD[key]={st:"error",err:"No gaze.csv found. Choose the unzipped Neon \"Timeseries Data + Scene Video\" export for this crew member."}; renderSlot(key); return updateGo(); }
   if(exps.length===1) assign[key]=exps[0];
   else exps.forEach(e=>{ const r=guessRole(e.dir); if(r&&!assign[r]) assign[r]=e; });
   if(!Object.keys(assign).length){ LD[key]={st:"error",err:`Found ${exps.length} recordings but could not tell who is who. Add them one at a time, or name the folders Pilot_… and Aircrew_….`}; renderSlot(key); return updateGo(); }
   if(!assign[key]){ LD[key]=prev; renderSlot(key); }
-  await Promise.all(Object.entries(assign).map(([k,e])=>loadExport(k,e)));
+  // audio notes beside the export: anywhere in the crew member's own folder (e.g. Pilot_Sortie_1/RNAS Culdrose 3.m4a)
+  const sounds=list.filter(o=>isAudio(o.file)&&!/(^|\/)\./.test(o.path));
+  const audioFor=e=>{ const segs=e.dir.split("/"); const root=Object.keys(assign).length>1&&segs.length>1?segs.slice(0,-1).join("/")+"/":""; return sounds.filter(o=>o.path.startsWith(root)).map(o=>o.file); };
+  await Promise.all(Object.entries(assign).map(([k,e])=>loadExport(k,e,audioFor(e))));
   const n=Object.keys(assign).length; if(n>1) toast(`Added ${n} recordings: ${Object.keys(assign).map(k=>SLOT_DEF[k].label).join(" and ")}.`);
 }
-async function loadExport(key,exp){
+async function loadExport(key,exp,audio=[]){
   const old=LD[key];
   LD[key]={st:"reading",dir:exp.dir}; renderSlot(key); updateGo();
   dropLoadedSortie();
   if(old&&old.rec&&old.rec.videoUrl) URL.revokeObjectURL(old.rec.videoUrl);
-  try{ LD[key]={st:"ready",rec:await readExport(exp)}; }
+  if(old&&old.rec) (old.rec.audio||[]).forEach(dropClip);
+  try{ const rec=await readExport(exp); rec.audio=[]; LD[key]={st:"ready",rec}; await addAudio(key,audio,true); }
   catch(e){ console.error(e); LD[key]={st:"error",err:e.message||String(e)}; }
   renderSlot(key); updateGo();
 }
@@ -1927,9 +1965,17 @@ async function analyseAndOpen(){
 function buildSlots(){
   $("slots").innerHTML=SLOT_KEYS.map(k=>{ const d=SLOT_DEF[k]; return `<article class="slot panel cut" id="slot-${k}">
       <div class="ohead"><span class="tag${k==="aircrew"?" c2":""}"><span>${esc(d.label)}</span></span><span class="where">${esc(d.where)}</span><span class="sp"></span><span class="st"></span></div>
-      <div class="sbody"></div><input type="file" webkitdirectory multiple hidden></article>`; }).join("");
+      <div class="sbody"></div><input type="file" webkitdirectory multiple hidden><input type="file" class="ain" accept="audio/*,.m4a,.mp3,.wav,.aac,.ogg" multiple hidden></article>`; }).join("");
   SLOT_KEYS.forEach(k=>{
-    const el=$("slot-"+k), inp=el.querySelector("input"); let depth=0;
+    const el=$("slot-"+k), inp=el.querySelector("input"), ain=el.querySelector(".ain"); let depth=0;
+    el.addEventListener("click",e=>{
+      if(e.target.closest("[data-addaudio]")&&!loadBusy) ain.click();
+      const x=e.target.closest("[data-rmaudio]"); if(x&&!loadBusy){ const r=LD[k].rec; const c=r.audio.find(c=>c.id===x.dataset.rmaudio); r.audio.splice(r.audio.indexOf(c),1); dropClip(c); audioChanged(); renderSlot(k); }
+    });
+    el.addEventListener("change",e=>{ const t=e.target.closest("[data-astart]"); if(!t) return; const r=LD[k].rec, c=r&&r.audio.find(c=>c.id===t.dataset.astart), v=parseTime(t.value);
+      if(!c) return; if(v==null){ t.value=fmtT(c.startS); toast("Type the start as minutes:seconds, for example 12:19."); return; }
+      c.startS=v; t.value=fmtT(v); saveClip(c); audioChanged(); });
+    ain.addEventListener("change",()=>{ const fs=[...ain.files]; ain.value=""; if(fs.length) addAudio(k,fs); });
     const hl=on=>{ el.classList.toggle("over",on); const d=el.querySelector(".drop"); if(d) d.classList.toggle("over",on); };
     el.addEventListener("click",e=>{ if(e.target.closest("[data-pick]")&&!loadBusy) inp.click(); });
     el.addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&e.target.matches(".drop")){ e.preventDefault(); if(!loadBusy) inp.click(); } });
@@ -1948,6 +1994,104 @@ function buildSlots(){
   updateHomeStatus(); updateGo();
 }
 function enterLoad(){ updateGo(); }
+
+/* ---------------------------------------------------------------- audio notes
+   Spoken annotations (e.g. a debrief commentary) attached to one crew member's
+   recording. Each clip has a start time in that person's scene video; on the
+   sortie page it plays in step with the sortie clock and can be dragged along
+   the Audio track. Placements are remembered on this browser. */
+const AUDIO_DEFAULT_START={"rnas culdrose 3":12*60+19};   // known placements for this prototype (seconds into the crew member's video)
+const isAudio=f=>/^audio\//.test(f.type)||/\.(m4a|mp3|wav|aac|ogg|oga|opus|flac)$/i.test(f.name);
+let clipSeq=0;
+function parseTime(v){
+  v=String(v).trim(); if(!v) return null;
+  const m=v.match(/^(?:(\d+):)?(\d+):(\d+(?:\.\d+)?)$/)||v.match(/^()(\d+):(\d+(?:\.\d+)?)$/);
+  if(m) return (+(m[1]||0))*3600+(+m[2])*60+(+m[3]);
+  return /^\d+(\.\d+)?$/.test(v)?+v:null;
+}
+const clipKey=c=>`merlin-audio|${c.recId}|${c.file.name}|${c.file.size}`;
+function saveClip(c){ try{ localStorage.setItem(clipKey(c),String(c.startS)); }catch(_){} }
+function dropClip(c){ if(!c) return; if(c.el){ c.el.pause(); c.el.removeAttribute("src"); c.el.load(); } URL.revokeObjectURL(c.url); }
+function audioDur(url){ return new Promise(res=>{ const a=new Audio(); let f=false; const d=v=>{ if(!f){ f=true; res(v); } };
+  a.preload="metadata"; a.onloadedmetadata=()=>d(isFinite(a.duration)?a.duration:0); a.onerror=()=>d(-1); setTimeout(()=>d(0),8000); a.src=url; }); }
+async function addAudio(key,files,quiet){
+  const r=LD[key].rec; if(!r||!files.length) return;
+  const recId=r.info.recording_id||r.video.name; let bad=0;
+  for(const file of files){
+    if(r.audio.some(c=>c.file.name===file.name&&c.file.size===file.size)) continue;
+    const url=URL.createObjectURL(file), dur=await audioDur(url);
+    if(dur<0){ URL.revokeObjectURL(url); bad++; continue; }
+    const name=file.name.replace(/\.[^.]+$/,"");
+    const c={id:"a"+(++clipSeq),file,url,name,dur,recId,startS:0};
+    let saved=null; try{ saved=localStorage.getItem(clipKey(c)); }catch(_){}
+    c.startS=saved!=null&&isFinite(+saved)?+saved:(AUDIO_DEFAULT_START[name.toLowerCase()]??0);
+    r.audio.push(c);
+  }
+  if(bad) toast(`${bad} audio file${bad>1?"s":""} could not be played by this browser.`);
+  else if(!quiet) toast(`Audio added to the ${SLOT_DEF[key].label.toLowerCase()}. Set where it starts, or drag it on the sortie page.`);
+  audioChanged(); if(LD[key].st!=="analysing") renderSlot(key);
+}
+function audioHTML(key){
+  const r=LD[key].rec, cs=r.audio||[], who=SLOT_DEF[key].label.toLowerCase();
+  const rows=cs.map(c=>`<div class="arow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--tiger2)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>
+      <div class="an" title="${esc(c.file.name)}">${esc(c.name)}<small>${fmt(c.dur)} long</small></div>
+      <label>Starts at<input data-astart="${c.id}" value="${fmtT(c.startS)}" inputmode="decimal" aria-label="Start of ${esc(c.name)} in the ${who}'s video (minutes:seconds)"></label>
+      ${loadBusy?"<span></span>":`<button class="ax" data-rmaudio="${c.id}" title="Remove this audio" aria-label="Remove ${esc(c.name)}">×</button>`}</div>`).join("");
+  return `<div class="anotes"><div class="ah"><span>Audio notes</span><span class="sp"></span>${loadBusy?"":`<button class="linkbtn" data-addaudio style="font:600 12.5px Inter;letter-spacing:0;text-transform:none">+ Add audio file</button>`}</div>
+    ${rows||`<div class="aempty">Optional. Add a spoken annotation and set where it starts in the ${who}'s video.</div>`}</div>`;
+}
+const audioClips=()=>live.flatMap(p=>(p.audio||[]).map(c=>(c.part=p,c)));
+function audioChanged(){ if(S) buildAudioLane(); }
+function buildAudioLane(){
+  const cs=audioClips(), lane=$("aLane");
+  ["aLab","aLane","aRead","optNotesWrap"].forEach(id=>$(id).classList.toggle("hidden",!cs.length));
+  lane.querySelectorAll(".aclip").forEach(e=>e.remove());
+  $("noteJumps").innerHTML=cs.map(c=>`<button class="jump nj" data-c="${c.id}" title="Play ${esc(c.name)}"><i style="background:${c.part.col}"></i>${esc(c.name)} · ${fmt(c.part.offsetS+c.startS)}</button>`).join("");
+  $("noteJumps").querySelectorAll(".jump").forEach(b=>b.onclick=()=>{ const c=cs.find(x=>x.id===b.dataset.c); cancelLights(); seekTo(c.part.offsetS+c.startS); if(!P.playing) play(); });
+  if(!cs.length||!P.dur) return;
+  cs.forEach(c=>{
+    if(!c.el){ c.el=new Audio(c.url); c.el.preload="auto"; }
+    const d=document.createElement("div");
+    d.className="aclip"; d.tabIndex=0; d.style.setProperty("--ac",c.part.col||"#ff7a1a");
+    d.innerHTML=`<span class="wv" aria-hidden="true"><i style="height:6px"></i><i style="height:12px"></i><i style="height:8px"></i><i style="height:14px"></i></span><span>${esc(c.code||c.part.code)} · ${esc(c.name)}</span>`;
+    d.title=`${c.name}: drag to move, arrow keys nudge (Shift for 0.1 s), click to play from its start`;
+    lane.appendChild(d); c.dom=d; placeClip(c);
+    let x0=0,s0=0,moved=false,id=null;
+    d.addEventListener("pointerdown",e=>{ e.preventDefault(); d.focus(); id=e.pointerId; d.setPointerCapture(id); x0=e.clientX; s0=c.startS; moved=false; d.classList.add("drag"); showClip(c); });
+    d.addEventListener("pointermove",e=>{ if(id!==e.pointerId) return; const dx=e.clientX-x0; if(Math.abs(dx)>3) moved=true; if(!moved) return;
+      moveClip(c,s0+dx/lane.clientWidth*P.dur); });
+    const up=e=>{ if(id!==e.pointerId) return; id=null; d.classList.remove("drag");
+      if(moved){ saveClip(c); buildNoteJumps(); toast(`${c.name} now starts at ${fmtT(c.startS)} in the ${c.part.label.toLowerCase()}'s video.`); }
+      else { cancelLights(); seekTo(c.part.offsetS+c.startS); if(!P.playing) play(); } };
+    d.addEventListener("pointerup",up); d.addEventListener("pointercancel",up);
+    d.addEventListener("keydown",e=>{ if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight") return; e.preventDefault(); e.stopPropagation();
+      moveClip(c,c.startS+(e.key==="ArrowLeft"?-1:1)*(e.shiftKey?0.1:1)); saveClip(c); buildNoteJumps(); });
+    d.addEventListener("focus",()=>showClip(c));
+  });
+  showClip(cs[0]);
+}
+function buildNoteJumps(){ audioClips().forEach(c=>{ const b=$("noteJumps").querySelector(`[data-c="${c.id}"]`); if(b) b.lastChild.textContent=`${c.name} · ${fmt(c.part.offsetS+c.startS)}`; }); }
+function moveClip(c,startS){
+  const lo=0, hi=Math.max(0,Math.min(c.part.durS,P.dur-c.part.offsetS)-0.5);   // keep it within this crew member's video
+  c.startS=Math.round(clamp(startS,lo,hi)*10)/10; placeClip(c); showClip(c);
+  if(c.el&&!c.el.paused) c.el.pause();                                // resync on the next frame
+  const inp=document.querySelector(`[data-astart="${c.id}"]`); if(inp) inp.value=fmtT(c.startS);
+}
+function placeClip(c){ if(!c.dom||!P.dur) return; const a=c.part.offsetS+c.startS; c.dom.style.left=(a/P.dur*100)+"%"; c.dom.style.width=(Math.min(c.dur,P.dur-a)/P.dur*100)+"%"; }
+function showClip(c){ $("aRead").textContent=`${c.name} · starts ${fmtT(c.startS)} in ${c.part.code} video`; }
+function syncAudio(){
+  for(const c of audioClips()){
+    if(!c.el) continue;
+    const at=(P.t-c.part.offsetS-c.startS), on=at>=0&&at<c.dur-0.05;
+    if(c.dom) c.dom.classList.toggle("on",on&&P.playing&&opt.notes);
+    if(P.playing&&on&&opt.notes&&!(c.dom&&c.dom.classList.contains("drag"))){
+      if(c.el.paused){ try{ c.el.currentTime=at; }catch(_){} c.el.playbackRate=P.rate; const pr=c.el.play(); if(pr&&pr.catch) pr.catch(()=>{}); }
+      else { const drift=at-c.el.currentTime;                         // same rule as the second video: nudge speed, jump if far out
+        if(Math.abs(drift)>0.35){ try{ c.el.currentTime=at; }catch(_){} } else c.el.playbackRate=P.rate*(1+clamp(drift*0.6,-0.08,0.08)); }
+    } else if(!c.el.paused) c.el.pause();
+  }
+}
+window.addEventListener("resize",()=>{ if(S) audioClips().forEach(placeClip); });
 
 /* ---------------------------------------------------------------- boot */
 (function boot(){

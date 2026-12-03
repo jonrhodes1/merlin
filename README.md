@@ -32,6 +32,8 @@ Keys on the Sortie page: Space play or pause, Left and Right arrows 5 s, comma a
 
 The files are opened by the browser on that computer and are never uploaded, so the viewer shows nothing to anyone who does not have the recordings. To save time on the next load, the browser keeps the area labels only (no video, gaze points or names); **Forget saved analysis** on the Load page clears them. If a folder contains the `_sortie_cache.json` written by `tools/build_sortie.py`, those labels are reused and no scan is needed.
 
+**Audio notes.** Audio files in a crew member's folder (for example `Pilot_Sortie_1/RNAS Culdrose 3.m4a`) are added to that person automatically; more can be added with **+ Add audio file** on their card. Set where each starts in that person's video (minutes:seconds) on the card, or drag the clip along the **Audio** track on the Sortie page (arrow keys nudge 1 s, Shift+arrow 0.1 s; click a clip to play from its start). The note plays in step with the videos and follows the speed setting; **Audio notes** turns it off. Placements are remembered on that browser. `RNAS Culdrose 3` starts at 12:19 by default.
+
 Browser labels agree with the Python builder's about 9 times in 10 (sectors match closely); small differences come from frame timing and scaling. Use Chrome, Edge or Safari.
 
 ### With the Python builder (this computer)
