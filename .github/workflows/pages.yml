@@ -27,6 +27,10 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
+      - name: Add empty sortie data for the public copy
+        run: |
+          mkdir -p assets
+          printf '%s\n' 'window.SORTIE_DATA = null;' > assets/sortie_data.js
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:

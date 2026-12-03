@@ -41,12 +41,12 @@ The builder needs Python 3.8 or later. Area labels need `opencv-python` and `num
 
 ## GitHub Pages
 
-The public copy contains viewer source and documentation only. The `.gitignore`
+The repository contains viewer source and documentation only. The `.gitignore`
 keeps all images, Neon exports, scene videos, `assets/sortie_data.js` (derived
 gaze data), phone photos, documents and generated build files on this computer.
-The public page uses CSS-only backgrounds and reports "No data in this copy".
-Do not add gaze data, recordings, voices, faces or identifying media to the
-public repository.
+The Pages workflow adds an empty data stub to the published copy, which uses
+CSS-only backgrounds and reports "No data in this copy". Do not add gaze data,
+recordings, voices, faces or identifying media to the public repository.
 
 Pushing to `main` runs `.github/workflows/pages.yml` and publishes the static
 site with GitHub Pages. To use the viewer with recordings, clone the repository
