@@ -23,6 +23,7 @@ AOI_HZ = 10           # rate of the automatic area labels
 IMU_HZ = 10
 CACHE_NAME = "_sortie_cache.json"
 CACHE_VERSION = 4
+AUDIO_EXT = (".m4a", ".mp3", ".wav", ".aac", ".ogg", ".opus", ".flac")
 
 ROLE_INFO = {  # label, where, name for "inside"
     "aircrew": ("Aircrewman", "Winch operator · cabin door", "Cabin"),
@@ -323,6 +324,17 @@ def chapters_from_vis(vis, min_s=4, gap_s=10, thr=8):
     return [[round(a - 1, 1), round(b, 1)] for a, b in merged if b - a >= min_s]
 
 
+def audio_notes(d):
+    """Audio annotations kept anywhere in a crew member's folder (e.g. Pilot_Sortie_1/RNAS Culdrose 3.m4a).
+    The viewer places them (RNAS Culdrose 3 at 12:19) and remembers where the team drags them."""
+    out = []
+    for p_ in sorted(glob.glob(os.path.join(d, "**", "*"), recursive=True)):
+        b = os.path.basename(p_)
+        if os.path.isfile(p_) and not b.startswith(".") and b.lower().endswith(AUDIO_EXT):
+            out.append({"src": os.path.relpath(p_, ROOT).replace(os.sep, "/")})
+    return out
+
+
 def video_meta(exp):
     vid = scene_video(exp)
     w, h = 1600, 1200
@@ -393,7 +405,10 @@ def build(fresh=False, debug=False):
             "aoi": base64.b64encode(areas["lab"]).decode() if areas else None,
             "vis": base64.b64encode(areas["vis"]).decode() if areas else None,
             "chapters": chapters_from_vis(areas["vis"]) if areas else [],
+            "audio": audio_notes(e["dir"]),
         })
+        if part["audio"]:
+            log(f"  audio notes: {', '.join(os.path.basename(a['src']) for a in part['audio'])}")
         log(f"  {d['dur_ms']/1000:.0f} s, {len(d['fix'])} fixations, {len(d['blinks'])} blinks")
 
     out = []

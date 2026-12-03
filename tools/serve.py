@@ -16,6 +16,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
+    # Python's default for .m4a (audio/mp4a-latm) is not played by browsers
+    extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map,
+                      ".m4a": "audio/mp4", ".mp4": "video/mp4", ".mp3": "audio/mpeg", ".wav": "audio/wav", ".aac": "audio/aac"}
+
     def __init__(self, *a, **k):
         super().__init__(*a, directory=ROOT, **k)
 

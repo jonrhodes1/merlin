@@ -369,7 +369,11 @@ select.sel{appearance:none;-webkit-appearance:none;background:#050b18 url("data:
 .aclip.on::after{content:"";position:absolute;right:6px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#2ee36b;box-shadow:0 0 8px #2ee36b}
 .aclip .wv{display:flex;gap:2px;align-items:center;height:14px;opacity:.8}
 .aclip .wv i{width:2px;background:#fff}
-.aread{font:600 12px var(--f1font);color:var(--gold2);letter-spacing:.08em;text-align:right;min-width:150px}
+.aread{display:flex;align-items:center;justify-content:flex-end;gap:12px;font:600 12px var(--f1font);color:var(--gold2);letter-spacing:.08em;text-align:right;min-width:150px}
+.aread .topbtn{padding:6px 12px;font-size:11.5px}
+.alane.over{border-color:var(--tiger);background:#ff7a1a14}
+.aempty2{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--faint);font-size:12.5px;pointer-events:none}
+.aempty2 b{color:var(--muted);font-weight:600;margin-left:4px}
 .anotes{display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--line)}
 .anotes .ah{display:flex;align-items:center;gap:10px;font:700 12px var(--f1font);letter-spacing:.14em;text-transform:uppercase;color:#cfd8e2}
 .anotes .ah .sp{flex:1}
@@ -592,19 +596,20 @@ kbd{font:700 11px var(--f1font);border:1px solid var(--line2);border-bottom-widt
         <div class="time mono"><span id="tNow">00:00</span> <small>/ <span id="tDur">00:00</span></small></div>
         <div class="clock mono" id="tClock">--:--:--</div>
       </div>
-      <span class="lbl alab hidden" id="aLab">Audio</span>
-      <div class="alane hidden" id="aLane" aria-label="Audio notes. Drag a clip to move it; arrow keys nudge it."><div class="ahead" id="aHead"></div></div>
-      <div class="aread mono hidden" id="aRead"></div>
+      <span class="lbl alab" id="aLab">Audio</span>
+      <div class="alane" id="aLane" aria-label="Audio notes. Drag a clip to move it; arrow keys nudge it."><div class="aempty2" id="aEmpty">No audio note yet. Drop an audio file here, or use <b>+ Add audio</b>.</div><div class="ahead" id="aHead"></div></div>
+      <div class="aread mono"><span id="aRead"></span><button class="topbtn" id="aAdd" title="Add an audio note to this sortie"><span>+ Add audio</span></button><input type="file" id="aFile" accept="audio/*,.m4a,.mp3,.wav,.aac,.ogg" multiple hidden></div>
       <div class="trow">
         <span class="lbl">Speed</span>
         <div class="seg" id="speedSeg"><button data-r="0.25"><span>0.25x</span></button><button data-r="0.5"><span>0.5x</span></button><button data-r="1" class="on"><span>1x</span></button><button data-r="2"><span>2x</span></button></div>
         <span class="lbl">Sound</span>
         <div class="seg" id="soundSeg"></div>
+        <span class="lbl">Analysis audio</span>
+        <div class="seg" id="notesSeg"><button data-n="1" class="on"><span>On</span></button><button data-n="0"><span>Off</span></button></div>
         <span class="sp"></span>
         <label class="tog"><input type="checkbox" id="optPath" checked>Scan path</label>
         <label class="tog"><input type="checkbox" id="optFix" checked>Fixations</label>
         <label class="tog"><input type="checkbox" id="optArea" checked>Area labels</label>
-        <label class="tog hidden" id="optNotesWrap"><input type="checkbox" id="optNotes" checked>Audio notes</label>
       </div>
       <div class="trow jrow"><span class="lbl">Jump to</span><span id="jumps"></span><span id="noteJumps" style="display:flex;flex-wrap:wrap;gap:6px"></span><span class="sp"></span><button class="jump cj" id="toDebrief"><i></i>Sortie debrief</button></div>
     </div>
@@ -724,6 +729,7 @@ function decodePart(p){
   p.headA=p.head?b64ToBytes(p.head):null;
   p.fixS=p.fix.map(f=>f[0]);
   p.blS=p.blinks.map(b=>b[0]);
+  loadBuiltAudio(p);
   p._dec=true;
 }
 function bsearch(arr,v){let lo=0,hi=arr.length-1,r=-1;while(lo<=hi){const m=(lo+hi)>>1;if(arr[m]<=v){r=m;lo=m+1}else hi=m-1;}return r;}
@@ -860,8 +866,8 @@ $("speedSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{
   $("speedSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
   P.rate=+b.dataset.r; live.forEach(p=>p.v.playbackRate=P.rate);
 });
-["Path","Fix","Area","Notes"].forEach(k=>$("opt"+k).onchange=e=>{opt[k.toLowerCase()]=e.target.checked;render(true);});
-$("bPlay").onclick=()=>{cancelLights();P.playing?pause():play();};
+["Path","Fix","Area"].forEach(k=>$("opt"+k).onchange=e=>{opt[k.toLowerCase()]=e.target.checked;render(true);});
+$("bPlay").onclick=()=>{cancelLights();P.playing?pause():play();unlockAudio();};
 $("bRestart").onclick=()=>{pause();seekTo(P.crewStart);startLights();};
 $("bBack").onclick=()=>seekTo(P.t-5);
 $("bFwd").onclick=()=>seekTo(P.t+5);
@@ -2009,32 +2015,47 @@ function parseTime(v){
   if(m) return (+(m[1]||0))*3600+(+m[2])*60+(+m[3]);
   return /^\d+(\.\d+)?$/.test(v)?+v:null;
 }
-const clipKey=c=>`merlin-audio|${c.recId}|${c.file.name}|${c.file.size}`;
+// placements are remembered per recording (its start time) and file name
+const clipKey=c=>`merlin-audio|${c.recKey}|${c.fname}`;
 function saveClip(c){ try{ localStorage.setItem(clipKey(c),String(c.startS)); }catch(_){} }
-function dropClip(c){ if(!c) return; if(c.el){ c.el.pause(); c.el.removeAttribute("src"); c.el.load(); } URL.revokeObjectURL(c.url); }
-function audioDur(url){ return new Promise(res=>{ const a=new Audio(); let f=false; const d=v=>{ if(!f){ f=true; res(v); } };
-  a.preload="metadata"; a.onloadedmetadata=()=>d(isFinite(a.duration)?a.duration:0); a.onerror=()=>d(-1); setTimeout(()=>d(0),8000); a.src=url; }); }
+function dropClip(c){ if(!c) return; if(c.el){ c.el.pause(); c.el.removeAttribute("src"); c.el.load(); } if(c.file) URL.revokeObjectURL(c.url); }
+function audioDur(url){ return new Promise(res=>{ const a=new Audio(); let f=false; const d=v=>{ if(!f){ f=true; a.removeAttribute("src"); res(v); } };
+  a.preload="metadata"; a.onloadedmetadata=()=>d(isFinite(a.duration)?a.duration:0); a.onerror=()=>d(-1); setTimeout(()=>d(0),10000); a.src=url; }); }
+// one clip from a chosen file, or from a file next to the page (sortie data built by tools/build_sortie.py)
+async function makeClip({file,src,recKey}){
+  const url=file?URL.createObjectURL(file):encodeURI(src), dur=await audioDur(url);
+  if(dur<0){ if(file) URL.revokeObjectURL(url); return null; }
+  const fname=file?file.name:src.split("/").pop(), name=fname.replace(/\.[^.]+$/,"");
+  const c={id:"a"+(++clipSeq),file:file||null,src:src||null,url,fname,name,dur,recKey,startS:0};
+  let saved=null; try{ saved=localStorage.getItem(clipKey(c)); }catch(_){}
+  c.startS=saved!=null&&isFinite(+saved)?+saved:(AUDIO_DEFAULT_START[name.toLowerCase()]??0);
+  return c;
+}
+async function addClips(list,files,recKey){
+  let bad=0, added=[];
+  for(const file of files){
+    if(list.some(c=>c.fname===file.name)) continue;
+    const c=await makeClip({file,recKey}); if(!c){ bad++; continue; }
+    list.push(c); added.push(c);
+  }
+  if(bad) toast(`${bad} audio file${bad>1?"s":""} could not be played by this browser. Try .m4a, .mp3 or .wav.`,5000);
+  return added;
+}
 async function addAudio(key,files,quiet){
   const r=LD[key].rec; if(!r||!files.length) return;
-  const recId=r.info.recording_id||r.video.name; let bad=0;
-  for(const file of files){
-    if(r.audio.some(c=>c.file.name===file.name&&c.file.size===file.size)) continue;
-    const url=URL.createObjectURL(file), dur=await audioDur(url);
-    if(dur<0){ URL.revokeObjectURL(url); bad++; continue; }
-    const name=file.name.replace(/\.[^.]+$/,"");
-    const c={id:"a"+(++clipSeq),file,url,name,dur,recId,startS:0};
-    let saved=null; try{ saved=localStorage.getItem(clipKey(c)); }catch(_){}
-    c.startS=saved!=null&&isFinite(+saved)?+saved:(AUDIO_DEFAULT_START[name.toLowerCase()]??0);
-    r.audio.push(c);
-  }
-  if(bad) toast(`${bad} audio file${bad>1?"s":""} could not be played by this browser.`);
-  else if(!quiet) toast(`Audio added to the ${SLOT_DEF[key].label.toLowerCase()}. Set where it starts, or drag it on the sortie page.`);
+  const added=await addClips(r.audio,files,r.startStr);
+  if(added.length&&!quiet) toast(`Audio added to the ${SLOT_DEF[key].label.toLowerCase()}. Set where it starts, or drag it on the sortie page.`);
   audioChanged(); if(LD[key].st!=="analysing") renderSlot(key);
+}
+function loadBuiltAudio(p){   // audio listed by tools/build_sortie.py: [{src}]
+  const raw=p.audio||[]; p.audio=[];
+  if(!raw.length||raw[0].url) { p.audio=raw; return; }
+  Promise.all(raw.map(a=>makeClip({src:a.src,recKey:p.startNs}))).then(cs=>{ cs.forEach(c=>c&&p.audio.push(c)); if(S&&live.includes(p)) buildAudioLane(); });
 }
 function audioHTML(key){
   const r=LD[key].rec, cs=r.audio||[], who=SLOT_DEF[key].label.toLowerCase();
   const rows=cs.map(c=>`<div class="arow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--tiger2)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>
-      <div class="an" title="${esc(c.file.name)}">${esc(c.name)}<small>${fmt(c.dur)} long</small></div>
+      <div class="an" title="${esc(c.fname)}">${esc(c.name)}<small>${fmt(c.dur)} long</small></div>
       <label>Starts at<input data-astart="${c.id}" value="${fmtT(c.startS)}" inputmode="decimal" aria-label="Start of ${esc(c.name)} in the ${who}'s video (minutes:seconds)"></label>
       ${loadBusy?"<span></span>":`<button class="ax" data-rmaudio="${c.id}" title="Remove this audio" aria-label="Remove ${esc(c.name)}">×</button>`}</div>`).join("");
   return `<div class="anotes"><div class="ah"><span>Audio notes</span><span class="sp"></span>${loadBusy?"":`<button class="linkbtn" data-addaudio style="font:600 12.5px Inter;letter-spacing:0;text-transform:none">+ Add audio file</button>`}</div>
@@ -2042,18 +2063,45 @@ function audioHTML(key){
 }
 const audioClips=()=>live.flatMap(p=>(p.audio||[]).map(c=>(c.part=p,c)));
 function audioChanged(){ if(S) buildAudioLane(); }
+
+/* ---- sortie page: the Audio track, Analysis audio on/off, + Add audio */
+function setNotes(on){
+  opt.notes=on;
+  $("notesSeg").querySelectorAll("button").forEach(b=>b.classList.toggle("on",(b.dataset.n==="1")===on));
+  if(!on) audioClips().forEach(c=>{ if(c.el&&!c.el.paused) c.el.pause(); });
+  else unlockAudio();
+}
+$("notesSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>setNotes(b.dataset.n==="1"));
+async function addAudioHere(files){
+  files=files.filter(isAudio);
+  if(!files.length){ toast("That isn't an audio file. Try .m4a, .mp3 or .wav."); return; }
+  if(!live.length){ toast("Load the recordings first."); return; }
+  const p=live.find(isPilot)||live[0];                          // timed against the pilot's video; drag to place
+  const added=await addClips(p.audio=p.audio||[],files,p.startNs);
+  buildAudioLane();
+  if(added.length){ showClip(added[0]); toast(`${added[0].name} added at ${fmtT(added[0].startS)} in the ${p.label.toLowerCase()}'s video. Drag it into place.`,5000); }
+}
+$("aAdd").onclick=()=>$("aFile").click();
+$("aFile").onchange=()=>{ const fs=[...$("aFile").files]; $("aFile").value=""; if(fs.length) addAudioHere(fs); };
+(function laneDrop(){
+  const lane=$("aLane");
+  lane.addEventListener("dragover",e=>{ e.preventDefault(); e.stopPropagation(); lane.classList.add("over"); });
+  lane.addEventListener("dragleave",()=>lane.classList.remove("over"));
+  lane.addEventListener("drop",e=>{ e.preventDefault(); e.stopPropagation(); lane.classList.remove("over"); addAudioHere([...e.dataTransfer.files]); });
+})();
 function buildAudioLane(){
   const cs=audioClips(), lane=$("aLane");
-  ["aLab","aLane","aRead","optNotesWrap"].forEach(id=>$(id).classList.toggle("hidden",!cs.length));
   lane.querySelectorAll(".aclip").forEach(e=>e.remove());
+  $("aEmpty").classList.toggle("hidden",!!cs.length);
   $("noteJumps").innerHTML=cs.map(c=>`<button class="jump nj" data-c="${c.id}" title="Play ${esc(c.name)}"><i style="background:${c.part.col}"></i>${esc(c.name)} · ${fmt(c.part.offsetS+c.startS)}</button>`).join("");
-  $("noteJumps").querySelectorAll(".jump").forEach(b=>b.onclick=()=>{ const c=cs.find(x=>x.id===b.dataset.c); cancelLights(); seekTo(c.part.offsetS+c.startS); if(!P.playing) play(); });
-  if(!cs.length||!P.dur) return;
+  $("noteJumps").querySelectorAll(".jump").forEach(b=>b.onclick=()=>{ const c=cs.find(x=>x.id===b.dataset.c); cancelLights(); seekTo(c.part.offsetS+c.startS); if(!opt.notes) setNotes(true); if(!P.playing) play(); });
+  if(!cs.length){ $("aRead").textContent=opt.notes?"No audio yet":"Audio off"; return; }
+  if(!P.dur) return;
   cs.forEach(c=>{
-    if(!c.el){ c.el=new Audio(c.url); c.el.preload="auto"; }
+    if(!c.el){ c.el=new Audio(); c.el.preload="auto"; c.el.src=c.url; c.el.addEventListener("error",()=>{ c.broken=true; toast(`${c.name} could not be played by this browser.`,5000); }); }
     const d=document.createElement("div");
     d.className="aclip"; d.tabIndex=0; d.style.setProperty("--ac",c.part.col||"#ff7a1a");
-    d.innerHTML=`<span class="wv" aria-hidden="true"><i style="height:6px"></i><i style="height:12px"></i><i style="height:8px"></i><i style="height:14px"></i></span><span>${esc(c.code||c.part.code)} · ${esc(c.name)}</span>`;
+    d.innerHTML=`<span class="wv" aria-hidden="true"><i style="height:6px"></i><i style="height:12px"></i><i style="height:8px"></i><i style="height:14px"></i></span><span>${esc(c.part.code)} · ${esc(c.name)}</span>`;
     d.title=`${c.name}: drag to move, arrow keys nudge (Shift for 0.1 s), click to play from its start`;
     lane.appendChild(d); c.dom=d; placeClip(c);
     let x0=0,s0=0,moved=false,id=null;
@@ -2062,7 +2110,7 @@ function buildAudioLane(){
       moveClip(c,s0+dx/lane.clientWidth*P.dur); });
     const up=e=>{ if(id!==e.pointerId) return; id=null; d.classList.remove("drag");
       if(moved){ saveClip(c); buildNoteJumps(); toast(`${c.name} now starts at ${fmtT(c.startS)} in the ${c.part.label.toLowerCase()}'s video.`); }
-      else { cancelLights(); seekTo(c.part.offsetS+c.startS); if(!P.playing) play(); } };
+      else { cancelLights(); seekTo(c.part.offsetS+c.startS); if(!opt.notes) setNotes(true); if(!P.playing) play(); } };
     d.addEventListener("pointerup",up); d.addEventListener("pointercancel",up);
     d.addEventListener("keydown",e=>{ if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight") return; e.preventDefault(); e.stopPropagation();
       moveClip(c,c.startS+(e.key==="ArrowLeft"?-1:1)*(e.shiftKey?0.1:1)); saveClip(c); buildNoteJumps(); });
@@ -2077,16 +2125,39 @@ function moveClip(c,startS){
   if(c.el&&!c.el.paused) c.el.pause();                                // resync on the next frame
   const inp=document.querySelector(`[data-astart="${c.id}"]`); if(inp) inp.value=fmtT(c.startS);
 }
-function placeClip(c){ if(!c.dom||!P.dur) return; const a=c.part.offsetS+c.startS; c.dom.style.left=(a/P.dur*100)+"%"; c.dom.style.width=(Math.min(c.dur,P.dur-a)/P.dur*100)+"%"; }
+function placeClip(c){ if(!c.dom||!P.dur) return; const a=c.part.offsetS+c.startS; c.dom.style.left=(a/P.dur*100)+"%"; c.dom.style.width=(Math.max(0,Math.min(c.dur,P.dur-a))/P.dur*100)+"%"; }
 function showClip(c){ $("aRead").textContent=`${c.name} · starts ${fmtT(c.startS)} in ${c.part.code} video`; }
+
+/* Browsers only let a page start sound after a click or key press. Each audio
+   element is started (silently) and stopped inside the first click or key press,
+   which allows the sortie clock to start and stop it from then on. */
+function unlockAudio(){
+  audioClips().forEach(c=>{
+    if(!c.el||c.unlocked||c.unlocking||c.broken) return;
+    c.unlocking=true; const v=c.el.volume; c.el.volume=0;
+    const pr=c.el.play();
+    const done=ok=>{ c.unlocking=false; c.el.volume=v; if(ok){ c.unlocked=true; c.blocked=false; } if(!c.wantPlay) c.el.pause(); };
+    if(pr&&pr.then) pr.then(()=>done(true),()=>done(false)); else done(true);
+  });
+}
+["pointerdown","keydown"].forEach(t=>document.addEventListener(t,()=>{ if(current==="sortie") unlockAudio(); },true));
+let blockedToast=0;
 function syncAudio(){
   for(const c of audioClips()){
-    if(!c.el) continue;
+    if(!c.el||c.broken) continue;
     const at=(P.t-c.part.offsetS-c.startS), on=at>=0&&at<c.dur-0.05;
-    if(c.dom) c.dom.classList.toggle("on",on&&P.playing&&opt.notes);
-    if(P.playing&&on&&opt.notes&&!(c.dom&&c.dom.classList.contains("drag"))){
-      if(c.el.paused){ try{ c.el.currentTime=at; }catch(_){} c.el.playbackRate=P.rate; const pr=c.el.play(); if(pr&&pr.catch) pr.catch(()=>{}); }
-      else { const drift=at-c.el.currentTime;                         // same rule as the second video: nudge speed, jump if far out
+    c.wantPlay=P.playing&&on&&opt.notes&&!(c.dom&&c.dom.classList.contains("drag"));
+    if(c.dom) c.dom.classList.toggle("on",c.wantPlay&&!c.el.paused&&!c.unlocking);
+    if(c.unlocking) continue;
+    if(c.wantPlay){
+      if(c.el.paused){
+        if(c.blocked) continue;                                       // waiting for a click
+        try{ c.el.currentTime=at; }catch(_){}
+        c.el.playbackRate=P.rate;
+        const pr=c.el.play();
+        if(pr&&pr.catch) pr.catch(e=>{ if(e&&e.name==="NotAllowedError"){ c.blocked=true; c.unlocked=false;
+          if(performance.now()-blockedToast>8000){ blockedToast=performance.now(); toast("The browser held back the audio note. Click anywhere on the page to hear it.",6000); } } });
+      } else { const drift=at-c.el.currentTime;                     // same rule as the second video: nudge speed, jump if far out
         if(Math.abs(drift)>0.35){ try{ c.el.currentTime=at; }catch(_){} } else c.el.playbackRate=P.rate*(1+clamp(drift*0.6,-0.08,0.08)); }
     } else if(!c.el.paused) c.el.pause();
   }
