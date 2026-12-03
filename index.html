@@ -68,7 +68,7 @@ body.crest-snap #crest{transition:none!important}
   radial-gradient(1000px 560px at 50% 36%,#0a173055 0%,#050b18c0 55%,#040811f5 100%),
   linear-gradient(180deg,#040811d8 0%,#0a173040 26%,#04081180 58%,#040811 96%)}
 .speed{position:fixed;inset:0;pointer-events:none;overflow:hidden;opacity:.55}
-.speed i{position:absolute;height:1px;right:-30vw;background:linear-gradient(90deg,transparent,#ffffffa0,transparent);animation:streak linear infinite}
+.speed i{position:absolute;height:1px;right:-30vw;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--tiger2) 40%,#fff),transparent);animation:streak linear infinite}
 @keyframes streak{to{transform:translateX(-160vw)}}
 .stripes{position:fixed;inset:0;pointer-events:none;opacity:.5}
 .stripes svg{position:absolute;width:42vw;max-width:620px;height:auto}
@@ -137,10 +137,41 @@ body.ready .rise.d1{transition-delay:.35s}body.ready .rise.d2{transition-delay:.
 .sq .no span{font:900 italic 21px/1.1 var(--f1font);text-transform:uppercase}
 .sq .rl{font-size:13.5px;color:#c3cddc;margin-top:6px}
 .sq .mt{font-family:var(--serif);font-style:italic;color:var(--gold);font-size:16px;margin-top:4px;letter-spacing:.04em}
-.sq .bs{display:inline-flex;margin-top:8px;font:700 11px var(--f1font);letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+
 .sq .go{color:var(--sa);transition:transform .4s var(--out)}
 .sq:hover .go{transform:translateX(6px)}
 .homeback{display:flex;justify-content:center;margin-top:26px}
+/* F1-broadcast polish: livery bar, stat strip, staggered grid, badge sheen, launch, landing shockwave */
+.livery{display:flex;gap:6px;justify-content:center;margin:10px 0 12px}
+.livery b{display:block;height:6px;width:46px;transform:skewX(-30deg) scaleX(0);transform-origin:left;background:var(--lc);animation:liv .7s var(--out) forwards;animation-delay:calc(.45s + var(--i)*.08s)}
+@keyframes liv{to{transform:skewX(-30deg) scaleX(1)}}
+.fstats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.fstats span{display:inline-flex;align-items:baseline;gap:8px;padding:5px 14px 5px 12px;background:#050b18cc;border:1px solid var(--line2);transform:skewX(-14deg)}
+.fstats span>*{transform:skewX(14deg)}
+.fstats b{font:900 italic 20px/1 var(--f1font)}
+.fstats small{font:700 10.5px var(--f1font);letter-spacing:.2em;color:var(--muted);text-transform:uppercase}
+.sq .wm{position:absolute;right:40px;top:-10px;font:900 italic 92px/1 var(--f1font);color:transparent;-webkit-text-stroke:1.5px #ffffff14;pointer-events:none;transition:-webkit-text-stroke-color .4s}
+.sq:hover .wm,.sq:focus-visible .wm{-webkit-text-stroke-color:color-mix(in srgb,var(--sa) 55%,transparent)}
+.sq .lv{position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--sa) 0 62%,color-mix(in srgb,var(--sa) 50%,#fff) 62% 74%,#fff 74% 77%,transparent 77%);transform:scaleX(.18);transform-origin:left;transition:transform .6s var(--out)}
+.sq:hover .lv,.sq:focus-visible .lv{transform:scaleX(1)}
+.sq .cw{position:relative;justify-self:center;display:block;line-height:0}
+.sq .cw::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#ffffffb0 46%,transparent 62%) -160% 0/250% 100% no-repeat;
+  -webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;opacity:0;pointer-events:none}
+.sq:hover .cw::after,.sq:focus-visible .cw::after{opacity:1;animation:sheen 1.1s var(--out) forwards}
+@keyframes sheen{to{background-position:160% 0}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips i{font:700 10.5px/1.6 var(--f1font);font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:#cfd8e2;padding:1px 10px;border:1px solid var(--line2);background:#050b18;transform:skewX(-14deg)}
+.chips i:first-child{border-color:color-mix(in srgb,var(--sa) 60%,transparent);color:#fff}
+#page-fleet.settled .sq{animation:sqIn .8s var(--out) both;animation-delay:calc(.55s + var(--i)*.09s)}
+#page-fleet.back .sq{animation:none}
+@keyframes sqIn{from{opacity:0;transform:translateX(70px) skewX(-8deg);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+.sq.launch{animation:launch .5s var(--out) forwards!important}
+@keyframes launch{0%{filter:brightness(1)}25%{filter:brightness(1.9) drop-shadow(0 0 34px var(--sa))}100%{filter:brightness(1.15) drop-shadow(0 0 22px var(--sa));transform:scale(1.03)}}
+.sqgroups.launching .sq:not(.launch){animation:peel .45s cubic-bezier(.7,0,.84,0) forwards!important}
+@keyframes peel{to{opacity:0;transform:translateX(-90px) skewX(10deg);filter:blur(3px)}}
+.shock{position:fixed;z-index:69;pointer-events:none;border-radius:50%;border:3px solid var(--tiger);box-shadow:0 0 30px var(--tiger),inset 0 0 22px color-mix(in srgb,var(--tiger) 60%,transparent);animation:shock .9s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes shock{from{transform:translate(-50%,-50%) scale(.35);opacity:.95}to{transform:translate(-50%,-50%) scale(2.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){#page-fleet.settled .sq,.livery b{animation:none!important;opacity:1;transform:none}}
 
 /* ---------------------------------------------------------------- inner chrome */
 .topbar{position:sticky;top:0;z-index:50;height:76px;display:flex;align-items:center;gap:22px;padding:0 clamp(14px,2vw,28px) 0 98px;
@@ -488,8 +519,9 @@ kbd{font:700 11px var(--f1font);border:1px solid var(--line2);border-bottom-widt
     <img class="rnlogo rise d1" id="rnLogo" alt="Royal Navy">
     <div class="formal serif rise d1"><i></i>Royal Navy · Fleet Air Arm<i></i></div>
     <h1 class="f1 rise d2"><span>Merlin Force</span></h1>
-    <div class="underbar rise d2"><b></b><b></b><b></b></div>
+    <div class="livery" id="fLivery" aria-hidden="true"></div>
     <div class="kicker f1n rise d3">Crew Gaze Telemetry · Choose your squadron</div>
+    <div class="fstats rise d3" id="fStats"></div>
     <div class="sqgroups rise d4" id="sqGroups"></div>
     <div class="credit rise d4">Designed by <b>Dr Jonathan Rhodes</b> with <b>814 Naval Air Squadron, the Flying Tigers</b>, RNAS Culdrose</div>
   </div>
@@ -2318,15 +2350,22 @@ function setCrestImg(img,s){ img.onerror=()=>{ img.onerror=null; img.src=badgeSV
 function buildFleet(){
   $("sqGroups").innerHTML=SQ_GROUPS.map(g=>`<section><div class="sqgh"><span class="tag navy"><span>${esc(g.tag)}</span></span><span class="rule"></span><small>${esc(g.note)}</small></div>
     <div class="sqlist">${SQUADRONS.filter(s=>s.group===g.id).map(s=>`
-      <button class="sq" data-sq="${s.id}" style="--sa:${s.c[0]}" aria-label="${esc(s.full)}${s.nick?", "+esc(s.nick):""}">
-        <img alt="${esc(s.full)} badge">
+      <button class="sq" data-sq="${s.id}" style="--sa:${s.c[0]};--i:${SQUADRONS.indexOf(s)}" aria-label="${esc(s.full)}${s.nick?", "+esc(s.nick):""}">
+        <span class="wm" aria-hidden="true">${s.id}</span><span class="lv" aria-hidden="true"></span>
+        <span class="cw"><img alt="${esc(s.full)} badge"></span>
         <span><span class="no"><b>${s.id}</b><span>${esc(s.nick||"Naval Air Squadron")}</span></span>
           <span class="rl" style="display:block">${esc(s.role)}</span>
           <span class="mt" style="display:block">${esc(s.motto)}</span>
-          <span class="bs">${esc(s.base)} · ${esc(s.type)}</span></span>
+          <span class="chips"><i>${esc(s.type)}</i><i>${esc(s.base)}</i></span></span>
         <svg class="go" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </button>`).join("")}</div></section>`).join("");
-  $("sqGroups").querySelectorAll(".sq").forEach(b=>{ setCrestImg(b.querySelector("img"),sqById(b.dataset.sq)); b.onclick=()=>chooseSquadron(b.dataset.sq,b.querySelector("img")); });
+  $("sqGroups").querySelectorAll(".sq").forEach(b=>{
+    const img=b.querySelector("img");
+    img.addEventListener("load",()=>b.querySelector(".cw").style.setProperty("--m",`url("${img.src}")`));   // sheen follows the badge's shape
+    setCrestImg(img,sqById(b.dataset.sq)); b.onclick=()=>chooseSquadron(b.dataset.sq,img); });
+  $("fLivery").innerHTML=SQUADRONS.map((s,i)=>`<b style="--lc:${s.c[0]};--i:${i}"></b>`).join("");
+  const bases=new Set(SQUADRONS.map(s=>s.base)).size, marks=new Set(SQUADRONS.map(s=>s.type)).size;
+  $("fStats").innerHTML=[[SQUADRONS.length,"Squadrons"],[bases,"Air stations"],[marks,"Merlin variants"]].map(([n,l])=>`<span><b>${n}</b><small>${l}</small></span>`).join("");
   const rn=$("rnLogo"); rn.onerror=()=>{ rn.onerror=null; rn.src=RN_FALLBACK; }; rn.src="assets/crests/rn.png";
 }
 function clearLoaded(){
@@ -2371,25 +2410,38 @@ function chooseSquadron(id,img){
   if(busy) return;
   if(loadBusy&&SQ&&SQ.id!==id){ toast("Recordings are still being analysed for "+SQ.id+" NAS. Let it finish first."); return; }
   setSquadron(id);
-  const a=img.getBoundingClientRect(), H=Math.min(innerHeight*.24,212), W=H*a.width/a.height;
+  const card=img.closest(".sq"), groups=$("sqGroups");
+  card.classList.add("launch"); groups.classList.add("launching");          // the chosen car leaves the grid; the rest peel away
+  const a=img.getBoundingClientRect(), H=Math.min(innerHeight*.24,212), W=H*a.width/a.height, to={left:innerWidth/2-W/2,top:innerHeight*.08,width:W,height:H};
   document.body.classList.add("crest-hold","crest-snap");
   img.style.visibility="hidden";
-  const {fly,an}=flyCrest(img.currentSrc||img.src,a,{left:innerWidth/2-W/2,top:innerHeight*.08,width:W,height:H},1250);
-  go("home");
-  an.onfinish=()=>{ document.body.classList.remove("crest-hold"); requestAnimationFrame(()=>requestAnimationFrame(()=>{ fly.remove(); img.style.visibility=""; document.body.classList.remove("crest-snap"); })); };
+  const {fly,an}=flyCrest(img.currentSrc||img.src,a,to,1250);
+  setTimeout(()=>go("home"),reduceMotion()?0:140);
+  an.onfinish=()=>{
+    document.body.classList.remove("crest-hold");
+    shockwave(to);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{ fly.remove(); img.style.visibility=""; document.body.classList.remove("crest-snap"); card.classList.remove("launch"); groups.classList.remove("launching"); }));
+  };
+}
+function shockwave(r){
+  if(reduceMotion()) return;
+  const d=document.createElement("div"), size=r.width*1.15;
+  d.className="shock"; Object.assign(d.style,{left:(r.left+r.width/2)+"px",top:(r.top+r.height*.62)+"px",width:size+"px",height:size+"px"});
+  document.body.appendChild(d); setTimeout(()=>d.remove(),950);
 }
 // squadron page -> fleet: the crest flies back into its place in the list
 function backToFleet(){
   if(busy) return;
   const c=$("crest"), a=c.getBoundingClientRect(), id=SQ.id;
   document.body.classList.add("crest-hold","crest-snap");
+  $("page-fleet").classList.add("back");                 // cards are already in place for the badge to land
   go("fleet");
   setTimeout(()=>{
     const t=document.querySelector(`.sq[data-sq="${id}"] img`);
     if(!t||!a.width){ document.body.classList.remove("crest-hold","crest-snap"); return; }
     t.style.visibility="hidden";
     const {fly,an}=flyCrest(c.currentSrc||c.src,a,t.getBoundingClientRect(),950);
-    an.onfinish=()=>{ t.style.visibility=""; fly.remove(); document.body.classList.remove("crest-hold","crest-snap"); };
+    an.onfinish=()=>{ t.style.visibility=""; fly.remove(); document.body.classList.remove("crest-hold","crest-snap"); };   // "back" stays: the grid only animates in on first arrival
   },250);
 }
 $("crest").addEventListener("click",()=>{ if(document.body.classList.contains("inner")) go("home"); });
