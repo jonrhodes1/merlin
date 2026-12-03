@@ -304,6 +304,62 @@ select.sel{appearance:none;-webkit-appearance:none;background:#050b18 url("data:
 .backbtn{display:inline-flex;align-items:center;gap:12px;padding:12px 28px;border:1px solid var(--gold);background:#0a1730;cursor:pointer;font:700 14px var(--f1font);letter-spacing:.24em;text-transform:uppercase;transform:skewX(-12deg);transition:background .3s,box-shadow .3s}
 .backbtn>*{transform:skewX(12deg)}
 .backbtn:hover{background:#13264d;box-shadow:0 0 30px #c9a24c40}
+.topbtn{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--line2);background:#050b18;cursor:pointer;font:700 12.5px var(--f1font);letter-spacing:.12em;text-transform:uppercase;color:#d7dfe8;transform:skewX(-12deg);transition:border-color .2s,background .2s}
+.topbtn>*{transform:skewX(12deg)}
+.topbtn:hover{border-color:var(--gold);background:#0e1f40}
+
+/* load recordings */
+.lsteps{display:flex;gap:8px;margin:4px 0 22px;flex-wrap:wrap}
+.lsteps div{display:flex;align-items:center;gap:10px;padding:8px 18px 8px 10px;background:#050b18;border:1px solid var(--line2);transform:skewX(-12deg);color:var(--muted);font:700 13px var(--f1font);letter-spacing:.12em;text-transform:uppercase}
+.lsteps div>*{transform:skewX(12deg)}
+.lsteps b{display:grid;place-items:center;width:26px;height:26px;background:#0e1a30;color:var(--ink);font:900 italic 15px var(--f1font)}
+.lsteps .on{border-color:var(--tiger);color:var(--ink)}
+.lsteps .on b{background:var(--tiger);color:#160800}
+.lsteps .done b{background:#2ee36b;color:#04150a}
+.lgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.lgrid{grid-template-columns:1fr}}
+.slot{display:flex;flex-direction:column}
+.slot .ohead{display:flex;align-items:center;gap:10px;padding:10px 12px;background:linear-gradient(90deg,#0b1527,#070e1c)}
+.slot .ohead .tag{font:900 italic 17px/1.35 var(--f1font);letter-spacing:.04em;text-transform:uppercase}
+.slot .ohead .where{font-size:12px;color:var(--muted)}
+.slot .ohead .sp{flex:1}
+.slot .ohead .st{font:700 11px/1.5 var(--f1font);letter-spacing:.14em}
+.slot .sbody{position:relative;min-height:300px;display:flex;flex-direction:column}
+.drop{flex:1;margin:14px;border:2px dashed var(--line2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;cursor:pointer;transition:border-color .2s,background .2s}
+.drop:hover,.drop.over{border-color:var(--tiger);background:#ff7a1a0d}
+.drop svg{color:var(--tiger2)}
+.drop b{font:900 italic 24px/1.1 var(--f1font);text-transform:uppercase}
+.drop p{margin:0;color:var(--muted);font-size:13.5px;max-width:380px}
+.drop .or{font:700 11px var(--f1font);letter-spacing:.2em;color:var(--faint);text-transform:uppercase}
+.sinfo{padding:16px 18px;display:flex;flex-direction:column;gap:12px;flex:1}
+.sinfo .fold{font:900 italic 22px/1.1 var(--f1font);text-transform:uppercase;word-break:break-all}
+.sinfo .meta{color:var(--muted);font-size:13px}
+.checks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}
+.checks li{display:flex;align-items:center;gap:8px;font:600 13px var(--f1font);letter-spacing:.06em;text-transform:uppercase;color:#cfd8e2}
+.checks li i{width:16px;height:16px;display:grid;place-items:center;font-style:normal;font-size:11px;background:#2ee36b;color:#04150a}
+.checks li.no{color:var(--faint)}
+.checks li.no i{background:#2a3446;color:var(--muted)}
+.serr{color:#ffb3ad;background:#2a0705;border:1px solid #5a1410;padding:10px 12px;font-size:13.5px}
+.sprog{display:flex;flex-direction:column;gap:8px}
+.sprog .pl{display:flex;justify-content:space-between;font:700 12px var(--f1font);letter-spacing:.12em;text-transform:uppercase;color:#cfd8e2}
+.pbar{height:8px;background:#0e1a30;overflow:hidden;transform:skewX(-20deg)}
+.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ember),var(--tiger2));transition:width .3s linear}
+.pbar.ok i{background:#2ee36b}
+.sprev{position:relative;background:#000;aspect-ratio:4/3;max-height:180px;align-self:flex-start}
+.sprev video{display:block;height:100%;width:100%;object-fit:contain}
+.sacts{display:flex;gap:10px;margin-top:auto;flex-wrap:wrap}
+.lgo{margin-top:16px;padding:16px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.lgo .lmsg{flex:1;color:#d4dce6;font-size:14.5px;min-width:240px}
+.dl:disabled{filter:grayscale(1) brightness(.6);cursor:not-allowed;box-shadow:none}
+.lnote{margin-top:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;color:var(--muted);font-size:13.5px}
+@media(max-width:900px){.lnote{grid-template-columns:1fr}}
+.lnote .box{padding:16px 18px}
+.lnote h4{margin:0 0 8px;color:var(--gold2);font:600 14px var(--serif);letter-spacing:.2em;text-transform:uppercase}
+.lnote p{margin:0 0 8px}
+.lnote ol{margin:0;padding-left:18px}
+.lnote li{margin:3px 0}
+.slot.over{outline:2px solid var(--tiger);outline-offset:2px}
+.linkbtn{background:none;border:0;padding:0;color:#8fdcff;cursor:pointer;text-decoration:underline;font:inherit}
 
 /* simulation */
 .simhero{min-height:calc(100vh - 76px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 20px 0}
@@ -387,12 +443,12 @@ kbd{font:700 11px var(--f1font);border:1px solid var(--line2);border-bottom-widt
         <span class="st"><span class="tag navy"><span>In development</span></span></span>
         <svg class="go" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </button>
-      <button class="opt" data-go="sortie" aria-label="Sortie">
+      <button class="opt" data-go="load" aria-label="Sortie">
         <span class="num f1">02</span>
         <span class="lab serif">Live flight</span>
         <span class="k f1">Sortie</span>
         <span class="d">Pilot and aircrewman on the winch, side by side and in sync.</span>
-        <span class="st" id="sortieStatus"><span class="tag"><span>Ready</span></span></span>
+        <span class="st" id="sortieStatus"><span class="tag"><span>Step 1</span></span><span>Load the crew recordings</span></span>
         <svg class="go" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </button>
     </div>
@@ -417,12 +473,54 @@ kbd{font:700 11px var(--f1font);border:1px solid var(--line2);border-bottom-widt
   </div>
 </section>
 
+<!-- ============================== LOAD RECORDINGS ============================== -->
+<section class="page" id="page-load">
+  <div class="sortiebg" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="tt"><b class="f1">Load sortie</b><span class="serif">Pilot and aircrewman recordings</span></div>
+    <div class="sp"></div>
+    <span class="livepill off"><i></i><span>Files stay on this computer</span></span>
+  </header>
+  <div class="wrap">
+    <div class="lsteps lift" aria-label="Steps">
+      <div class="on" id="ls1"><b>1</b><span>Add recordings</span></div>
+      <div id="ls2"><b>2</b><span>Analyse</span></div>
+      <div id="ls3"><b>3</b><span>Watch and debrief</span></div>
+    </div>
+    <div class="sh lift"><span class="tag"><span>Recordings</span></span><span class="rule"></span><small>Drop each crew member's Neon export folder on their card</small></div>
+    <div class="lgrid lift l2" id="slots"></div>
+    <div class="lgo panel cut lift l3">
+      <div class="lmsg" id="lMsg">Add the pilot's and the aircrewman's folders to begin.</div>
+      <button class="dl" id="lGo" disabled><span>Analyse and open sortie</span></button>
+    </div>
+    <div class="lnote lift l4">
+      <div class="box panel cut">
+        <h4>What to add</h4>
+        <ol>
+          <li>In Pupil Cloud, download each recording as <b style="color:#fff">Timeseries Data + Scene Video</b> and unzip it.</li>
+          <li>Drop the pilot's folder on the Pilot card and the aircrewman's folder on the Aircrewman card. You can also click a card and choose the folder.</li>
+          <li>Press <b style="color:#fff">Analyse and open sortie</b>. The page reads the scene videos to label where each person looked. This takes a few minutes the first time, and is quicker the next time on this browser.</li>
+        </ol>
+        <p style="margin-top:8px">Got one folder that holds both crew members (for example <code>Pilot_Sortie_1</code> and <code>Aircrew_Sortie_1</code>)? Drop it on either card and both are filled in.</p>
+      </div>
+      <div class="box panel cut">
+        <h4>Your data stays here</h4>
+        <p>The recordings are opened by this browser on this computer. Nothing is uploaded, and the viewer shows nothing without the files, so only someone who has the eye-tracking data can see a sortie.</p>
+        <p>To save time next time, the browser keeps the area labels it worked out (no video, gaze points or names). <button class="linkbtn" id="lForget">Forget saved analysis</button>.</p>
+      </div>
+    </div>
+    <div class="backbar"><button class="backbtn" data-go="home"><span>Back</span></button></div>
+    <div class="credit">Designed by <b>Dr Jonathan Rhodes</b> with <b>814 Naval Air Squadron, the Flying Tigers</b>, RNAS Culdrose</div>
+  </div>
+</section>
+
 <!-- ============================== SORTIE ============================== -->
 <section class="page" id="page-sortie">
   <div class="sortiebg" aria-hidden="true"></div>
   <header class="topbar">
     <div class="tt"><b class="f1" id="sTitle">Sortie</b><span class="serif" id="sSub">814 NAS · Merlin Mk2</span></div>
     <div class="sp"></div>
+    <button class="topbtn" data-go="load" title="Choose different recordings"><span>Load recordings</span></button>
     <select class="sel hidden" id="sortieSel" aria-label="Choose sortie"></select>
     <div class="sess">
       <div><small>Session</small><b class="mono" id="hNow">00:00.0</b></div>
@@ -535,7 +633,7 @@ kbd{font:700 11px var(--f1font);border:1px solid var(--line2);border-bottom-widt
    814 NAS Flying Tigers · Merlin Mk2 crew gaze viewer
    ===================================================================== */
 const $ = id => document.getElementById(id);
-const DATA = window.SORTIE_DATA || null;
+let DATA = window.SORTIE_DATA || null;   // built locally by tools/build_sortie.py, or loaded on the Load page
 const AREA_C = {0:"#334055",1:"#ff4d3d",2:"#3cc8ff",3:"#a58bff"};
 const CREW_C = ["#ff7a1a","#e9eef5","#ffd23f","#46d18b"];
 const areaName = (p,a) => a===1?"Vessel":a===2?"Outside":a===3?((p&&p.inside)||"Inside"):"Unclear";
@@ -560,9 +658,11 @@ function esc(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt
 /* ---------------------------------------------------------------- routing + claw transition */
 let current="home", busy=false;
 function go(to, instant=false){
+  if(to==="sortie"&&!sortieList().length) to="load";
   if(busy||to===current) return;
   const from=$("page-"+current), dest=$("page-"+to);
   if(to==="sortie") prepareSortie();
+  if(to==="load") enterLoad();
   if(to!=="sortie"){ pauseAll(); cancelLights(); }
   if(instant){
     from.classList.remove("on","settled");dest.classList.add("on");
@@ -584,7 +684,7 @@ function go(to, instant=false){
     if(to==="sortie") enterSortie();
   },1320);
 }
-document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-go]"); if(b) go(b.dataset.go); });
 
 /* ---------------------------------------------------------------- data */
 function b64ToBytes(s){const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u;}
@@ -660,7 +760,7 @@ function buildStage(){
     p.msg=card.querySelector(".vmsg"); p.tc=card.querySelector(".tc"); p.fn=card.querySelector(".fixno"); p.chipEl=card.querySelector(".areachip");
     p.strip=card.querySelector(".strip"); p.sctx=p.strip.getContext("2d");
     p.loaded=false; p.err=false;
-    p.v.src=encodeURI(p.video);
+    p.v.src=p.videoUrl||encodeURI(p.video);
     p.v.addEventListener("loadeddata",()=>{p.loaded=true;card.querySelector(".vbox").classList.remove("shimmer");seekPart(p);});
     p.v.addEventListener("error",()=>{p.err=true;p.msg.classList.remove("off");p.msg.innerHTML=`Could not open the scene video<br><small style="color:#95a3ba;text-transform:none;letter-spacing:0">${esc(p.video)}</small>`;});
     p.v.addEventListener("waiting",()=>{p.wait=true;});
@@ -673,7 +773,7 @@ function placeholderHTML(p){
   return `<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;background:repeating-linear-gradient(115deg,#060c18 0 22px,#08101f 22px 44px)">
     <span class="f1" aria-hidden="true" style="font-size:38px;line-height:1;color:var(--gold);opacity:.5">814</span>
     <b class="f1" style="font-size:30px">${esc(p.label)} data to come</b>
-    <p style="margin:0;color:var(--muted);max-width:380px;font-size:13.5px">Put the Neon export in <code>${esc(p.folder)}</code>, run <code>python3 tools/build_sortie.py</code>, and refresh.</p></div>`;
+    <p style="margin:0;color:var(--muted);max-width:380px;font-size:13.5px">Add the ${esc(p.label.toLowerCase())}'s Neon export on the <button class="linkbtn" data-go="load">Load recordings</button> page.</p></div>`;
 }
 function sizeCanvases(){
   const dpr=Math.min(2,window.devicePixelRatio||1);
@@ -1422,18 +1522,439 @@ $("dlPng").onclick=downloadPNG;
 $("dlPack").onclick=downloadPack;
 $("toDebrief").onclick=()=>{ const e=$("debrief"); if(e.classList.contains("hidden")){toast("The debrief needs at least one recording.");return;} e.scrollIntoView({behavior:"smooth",block:"start"}); };
 
+/* ---------------------------------------------------------------- load recordings
+   Step 1 of a sortie. Reads each crew member's Neon "Timeseries Data + Scene
+   Video" export inside this browser. Nothing is uploaded: the files are read
+   locally, the scene videos play from local object URLs, and the area labels
+   are worked out here from the scene video with the same rules as
+   tools/build_sortie.py. Without the files the viewer shows nothing. */
+const GAZE_HZ=50, AOI_HZ=10, IMU_HZ=10;
+const SCAN_RATE=8;            // scene video is scanned at 8x speed for the area labels
+const PY_CACHE_VERSION=4;     // tools/build_sortie.py cache, reused when found in the folder
+const AREA_CACHE="v1";        // browser cache of area labels
+const SLOT_DEF={
+  pilot:{role:"pilot",label:"Pilot",where:"Cockpit",inside:"Cockpit",eg:"Pilot_Sortie_1"},
+  aircrew:{role:"aircrew",label:"Aircrewman",where:"Winch operator · cabin door",inside:"Cabin",eg:"Aircrew_Sortie_1"}
+};
+const SLOT_KEYS=Object.keys(SLOT_DEF);
+const LD={pilot:{st:"empty"},aircrew:{st:"empty"}};   // st: empty | reading | ready | error | analysing | done
+let loadBusy=false;
+
+/* small browser cache for area labels (no video, gaze points or names) */
+const idb={
+  open(){ return new Promise((res,rej)=>{ const r=indexedDB.open("merlin-crew-gaze",1); r.onupgradeneeded=()=>r.result.createObjectStore("areas"); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); },
+  async run(mode,fn){ try{ const db=await this.open(); return await new Promise(res=>{ const tx=db.transaction("areas",mode), q=fn(tx.objectStore("areas")); tx.oncomplete=()=>res(q&&q.result); tx.onerror=tx.onabort=()=>res(null); }); }catch(_){ return null; } },
+  get(k){ return this.run("readonly",s=>s.get(k)); },
+  set(k,v){ return this.run("readwrite",s=>s.put(v,k)); },
+  clear(){ return this.run("readwrite",s=>s.clear()); }
+};
+
+/* ---- gathering files from a drop or a folder picker */
+function filesFromDrop(dt){
+  // entries must be taken synchronously, before the first await
+  const entries=[...dt.items].filter(i=>i.kind==="file").map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean);
+  const plain=[...dt.files];
+  return (async()=>{
+    if(!entries.length) return plain.map(f=>({path:f.name,file:f}));
+    const out=[];
+    const walk=async e=>{
+      if(e.isFile){ const f=await new Promise((res,rej)=>e.file(res,rej)); out.push({path:e.fullPath.replace(/^\//,""),file:f}); }
+      else if(e.isDirectory){ const r=e.createReader(); let b; do{ b=await new Promise((res,rej)=>r.readEntries(res,rej)); for(const x of b) await walk(x); }while(b.length); }
+    };
+    for(const e of entries) await walk(e);
+    return out;
+  })();
+}
+function findExports(list){
+  const dirs=new Map();
+  list.forEach(o=>{
+    const i=o.path.lastIndexOf("/"), d=i<0?"":o.path.slice(0,i), n=(i<0?o.path:o.path.slice(i+1));
+    if(n.startsWith(".")) return;                         // .DS_Store, ._ files
+    if(!dirs.has(d)) dirs.set(d,new Map());
+    dirs.get(d).set(n.toLowerCase(),o.file);
+  });
+  const out=[]; dirs.forEach((files,dir)=>{ if(files.has("gaze.csv")) out.push({dir,files}); });
+  return out;
+}
+function guessRole(dir){
+  const segs=dir.split("/").reverse();
+  for(const s of segs){
+    if(/air\s*crew|crewman|observer|winch|(^|[^a-z])acm([^a-z]|$)/i.test(s)) return "aircrew";
+    if(/pilot|(^|[^a-z])p[12]([^a-z0-9]|$)/i.test(s)) return "pilot";
+  }
+  return null;
+}
+
+/* ---- reading one export */
+const nsToUs=s=>{ const i=s.indexOf("."); if(i>=0) s=s.slice(0,i); return Number(s.slice(0,-3)); };   // exact in a double
+async function readCSV(file,need,onRow){
+  const txt=await file.text();
+  let p=txt.indexOf("\n"); if(p<0) p=txt.length;
+  const head=txt.slice(0,p).replace(/\r$/,"").split(",").map(h=>h.trim().replace(/^﻿/,""));
+  const ix={}; head.forEach((h,i)=>ix[h]=i);
+  const miss=need.find(c=>!(c in ix));
+  if(miss) throw new Error(`${file.name} has no "${miss}" column. Is this a Neon Timeseries export?`);
+  p++;
+  const L=txt.length;
+  while(p<L){
+    let e=txt.indexOf("\n",p); if(e<0) e=L;
+    if(e>p){ let line=txt.slice(p,e); if(line.charCodeAt(line.length-1)===13) line=line.slice(0,-1); if(line) onRow(line.split(","),ix); }
+    p=e+1;
+  }
+}
+function videoDims(url){
+  return new Promise(res=>{
+    const v=document.createElement("video"); let fin=false;
+    const done=(w,h)=>{ if(fin) return; fin=true; v.removeAttribute("src"); v.load(); res([w,h]); };
+    v.muted=true; v.preload="metadata";
+    v.onloadedmetadata=()=>done(v.videoWidth||1600,v.videoHeight||1200);
+    v.onerror=()=>done(0,0);
+    setTimeout(()=>done(1600,1200),10000);
+    v.src=url;
+  });
+}
+async function readExport(exp){
+  const F=n=>exp.files.get(n);
+  if(!F("info.json")) throw new Error("info.json is missing from this export, so the recording cannot be put on the sortie clock.");
+  const vids=[...exp.files.values()].filter(f=>/\.mp4$/i.test(f.name)&&!/overlay/i.test(f.name)).sort((a,b)=>b.size-a.size);
+  if(!vids.length) throw new Error("No scene video (.mp4) in this export. Download the Timeseries Data + Scene Video version.");
+  const video=vids[0];
+  const infoTxt=await F("info.json").text();
+  let info; try{ info=JSON.parse(infoTxt); }catch(_){ throw new Error("info.json could not be read."); }
+  const startStr=((infoTxt.match(/"start_time"\s*:\s*(\d+)/)||[])[1])||String(info.start_time||"");
+  if(!/^\d{10,}$/.test(startStr)) throw new Error("info.json has no start time.");
+  const startUs=nsToUs(startStr), tms=s=>(nsToUs(s)-startUs)/1000;
+
+  let durMs=Number(info.duration||0)/1e6;
+  if(!durMs&&F("world_timestamps.csv")){ let last=0; await readCSV(F("world_timestamps.csv"),["timestamp [ns]"],(r,ix)=>{ last=tms(r[ix["timestamp [ns]"]]); }); durMs=last; }
+
+  // gaze, resampled to 50 Hz; -1 while blinking or not worn
+  const rt=[],rx=[],ry=[],rok=[];
+  const gazeRows=[];
+  await readCSV(F("gaze.csv"),["timestamp [ns]","gaze x [px]","gaze y [px]"],(r,ix)=>{
+    const t=tms(r[ix["timestamp [ns]"]]); let ok=true;
+    const cw=ix["worn"], cb=ix["blink id"];
+    if(cw!==undefined){ const w=r[cw]; if(!(w==="1"||w==="1.0"||w==="True"||w==="true")) ok=false; }
+    if(cb!==undefined&&r[cb]) ok=false;
+    let x=parseFloat(r[ix["gaze x [px]"]]), y=parseFloat(r[ix["gaze y [px]"]]);
+    if(!isFinite(x)||!isFinite(y)){ ok=false; x=y=-1; }
+    rt.push(t); rx.push(x); ry.push(y); rok.push(ok?1:0);
+  });
+  if(!rt.length) throw new Error("gaze.csv has no rows.");
+  if(!durMs) durMs=rt[rt.length-1];
+  const n=Math.floor(durMs/(1000/GAZE_HZ))+1, gx=new Int16Array(n).fill(-1), gy=new Int16Array(n).fill(-1);
+  for(let j=0;j<rt.length;j++){ const i=Math.round(rt[j]*GAZE_HZ/1000); if(rok[j]&&i>=0&&i<n){ gx[i]=Math.round(rx[j]); gy[i]=Math.round(ry[j]); } }
+
+  const fix=[];
+  if(F("fixations.csv")) await readCSV(F("fixations.csv"),["start timestamp [ns]","duration [ms]","fixation x [px]","fixation y [px]"],(r,ix)=>{
+    fix.push([Math.round(tms(r[ix["start timestamp [ns]"]])),Math.trunc(parseFloat(r[ix["duration [ms]"]])),Math.round(parseFloat(r[ix["fixation x [px]"]])),Math.round(parseFloat(r[ix["fixation y [px]"]])),0]);
+  });
+  const blinks=[];
+  if(F("blinks.csv")) await readCSV(F("blinks.csv"),["start timestamp [ns]","duration [ms]"],(r,ix)=>{
+    blinks.push([Math.round(tms(r[ix["start timestamp [ns]"]])),Math.trunc(parseFloat(r[ix["duration [ms]"]]))]);
+  });
+  // head turn speed from the IMU gyro: peak per 100 ms, deg/s capped at 255
+  let head=null;
+  if(F("imu.csv")){
+    const m=Math.floor(durMs/(1000/IMU_HZ))+1; head=new Uint8Array(m);
+    await readCSV(F("imu.csv"),["timestamp [ns]","gyro x [deg/s]","gyro y [deg/s]","gyro z [deg/s]"],(r,ix)=>{
+      const i=Math.floor(tms(r[ix["timestamp [ns]"]])*IMU_HZ/1000); if(i<0||i>=m) return;
+      const a=parseFloat(r[ix["gyro x [deg/s]"]]), b=parseFloat(r[ix["gyro y [deg/s]"]]), c=parseFloat(r[ix["gyro z [deg/s]"]]);
+      if(!isFinite(a)||!isFinite(b)||!isFinite(c)) return;
+      const v=Math.min(255,Math.trunc(Math.sqrt(a*a+b*b+c*c))); if(v>head[i]) head[i]=v;
+    });
+  }
+
+  const videoUrl=URL.createObjectURL(video);
+  const [w,h]=await videoDims(videoUrl);
+  if(!w){ URL.revokeObjectURL(videoUrl); throw new Error(`This browser cannot play ${video.name}. Try Chrome, Edge or Safari.`); }
+
+  // area labels already worked out? (tools/build_sortie.py cache in the folder, or this browser)
+  const areaKey=`${info.recording_id||video.name}|${video.size}|${fix.length}|${AREA_CACHE}`;
+  let areas=null, areasFrom="";
+  const pyc=F("_sortie_cache.json");
+  if(pyc){ try{ const c=JSON.parse(await pyc.text());
+    if(JSON.stringify(c.key)===JSON.stringify([PY_CACHE_VERSION,video.name,video.size,fix.length])){ areas={lab:b64ToBytes(c.lab),vis:b64ToBytes(c.vis),fixaoi:c.fixaoi}; areasFrom="from the build cache"; }
+  }catch(_){} }
+  if(!areas){ const c=await idb.get(areaKey); if(c&&c.lab){ areas=c; areasFrom="saved on this browser"; } }
+
+  const segs=exp.dir?exp.dir.split("/"):[], top=segs.length>1?segs[segs.length-2]:(segs[0]||"Selected files");   // e.g. Pilot_Sortie_1
+  const sm=exp.dir.match(/_Sortie_(\d+)/i);
+  return {folder:top, path:exp.dir, sortieNo:sm?+sm[1]:null, info, startStr, startUs, durMs,
+    rt:Float64Array.from(rt), rx:Float32Array.from(rx), ry:Float32Array.from(ry), rok:Uint8Array.from(rok),
+    gx, gy, fix, blinks, head, video, videoUrl, w, h, areaKey, areas, areasFrom,
+    has:{fix:!!F("fixations.csv"),blinks:!!F("blinks.csv"),imu:!!F("imu.csv")}};
+}
+
+/* ---- area labels from the scene video (same rules as tools/build_sortie.py) */
+function toHSV(d,H,S,V){   // OpenCV 8-bit convention: H 0-179, S and V 0-255
+  for(let i=0,j=0;j<H.length;i+=4,j++){
+    const r=d[i],g=d[i+1],b=d[i+2], mx=r>g?(r>b?r:b):(g>b?g:b), mn=r<g?(r<b?r:b):(g<b?g:b), df=mx-mn;
+    V[j]=mx; S[j]=mx?Math.round(255*df/mx):0;
+    let h=0; if(df){ h=mx===r?60*(g-b)/df:mx===g?120+60*(b-r)/df:240+60*(r-g)/df; if(h<0) h+=360; }
+    H[j]=Math.round(h/2)%180;
+  }
+}
+const isRed=(h,s)=>(h<=8||h>=170)&&s>=110;
+function median(a){ a.sort((p,q)=>p-q); const m=a.length>>1; return a.length%2?a[m]:(a[m-1]+a[m])/2; }
+function classifyPatch(Hh,Ss,Vv,w,h,x,y,r){
+  if(x<0||y<0||x>=w||y>=h) return 0;
+  let x0=Math.max(0,x-r),x1=Math.min(w,x+r+1),y0=Math.max(0,y-r),y1=Math.min(h,y+r+1);
+  const hs=[],ss=[]; let red=0,dark=0,sv=0,sv2=0,n=0;
+  for(let yy=y0;yy<y1;yy++) for(let xx=x0;xx<x1;xx++){
+    const i=yy*w+xx, H=Hh[i], S=Ss[i], V=Vv[i]; n++;
+    if(isRed(H,S)&&V>=90) red++; if(V<70) dark++; sv+=V; sv2+=V*V; hs.push(H); ss.push(S);
+  }
+  if(red/n>=0.20) return 1;                 // vessel
+  if(dark/n>=0.40) return 3;                // inside aircraft
+  const R=r*3; x0=Math.max(0,x-R); x1=Math.min(w,x+R+1); y0=Math.max(0,y-R); y1=Math.min(h,y+R+1);
+  let ol=0,qn=0;
+  for(let yy=y0;yy<y1;yy++) for(let xx=x0;xx<x1;xx++){ const i=yy*w+xx; qn++; if(Vv[i]>=105&&Ss[i]<=85&&!isRed(Hh[i],Ss[i])) ol++; }
+  const mh=median(hs), ms=median(ss), mean=sv/n, sd=Math.sqrt(Math.max(0,sv2/n-mean*mean));
+  const warm=ms>=45&&(mh<=25||mh>=160);    // skin, gloves, kit
+  return (ol/qn>=0.55&&sd<30&&!warm)?2:3;   // outside : inside
+}
+function analyseVideo(rec,onProg,holder){
+  return new Promise((resolve,reject)=>{
+    const v=document.createElement("video");
+    v.muted=true; v.defaultMuted=true; v.playsInline=true; v.preload="auto";
+    if(holder){ holder.innerHTML=""; holder.appendChild(v); }
+    const SW=400, step=1000/AOI_HZ, n=Math.floor(rec.durMs/step)+1;
+    const lab=new Uint8Array(n), vis=new Uint8Array(n), seen=new Uint8Array(n);
+    const fix=rec.fix, fixaoi=new Array(fix.length).fill(0);
+    const mids=fix.map((f,j)=>[f[0]+f[1]/2,j]).sort((a,b)=>a[0]-b[0]);
+    let fi=0, prevSlot=-1, done=false, cx, SH, k, rad, Hh, Ss, Vv, lastProg=performance.now();
+    const cleanup=()=>{ clearInterval(wd); document.removeEventListener("visibilitychange",onVis); v.pause(); v.removeAttribute("src"); v.load(); };
+    const fail=msg=>{ if(done) return; done=true; cleanup(); reject(new Error(msg)); };
+    const finish=()=>{
+      if(done) return; done=true; cleanup();
+      let got=0; for(let i=0;i<n;i++) got+=seen[i];
+      if(got<n*0.2) return reject(new Error("the scene video could not be read fast enough"));
+      // fill short gaps (frames the browser skipped) from the last label, up to 1 s
+      let last=-1; for(let i=0;i<n;i++){ if(seen[i]) last=i; else if(last>=0&&i-last<=10){ lab[i]=lab[last]; vis[i]=vis[last]; } }
+      const first=seen.indexOf(1); for(let i=0;i<first&&first-i<=10;i++){ lab[i]=lab[first]; vis[i]=vis[first]; }
+      fix.forEach((f,j)=>{ if(!fixaoi[j]){ const s=Math.floor((f[0]+f[1]/2)/step); if(s>=0&&s<n) fixaoi[j]=lab[s]; } });
+      onProg(1); resolve({lab,vis,fixaoi,coverage:Math.round(got/n*100)});
+    };
+    const sample=sec=>{
+      const t=sec*1000; lastProg=performance.now();
+      onProg(Math.min(1,t/rec.durMs));
+      const slot=Math.floor(t/step); if(slot<0||slot>=n||seen[slot]) return;
+      cx.drawImage(v,0,0,SW,SH);
+      let d; try{ d=cx.getImageData(0,0,SW,SH).data; }catch(_){ return fail("the video frames could not be read"); }
+      toHSV(d,Hh,Ss,Vv);
+      let red=0; for(let i=0;i<Hh.length;i++) if(isRed(Hh[i],Ss[i])&&Vv[i]>=90) red++;
+      const vr=Math.min(100,Math.round(red/Hh.length*400));            // 25% of frame = 100
+      // At scan speed the browser skips frames. This frame stands in for the skipped
+      // 100 ms slots since the last one (up to 1 s back), each with its own gaze point.
+      const from=prevSlot<slot?Math.max(prevSlot+1,slot-10,0):slot;
+      for(let s=from;s<=slot;s++){
+        if(seen[s]) continue;
+        const ts=s===slot?t:s*step+step/4, ri=bsearch(rec.rt,ts);
+        lab[s]=(ri>=0&&rec.rok[ri]&&Math.abs(rec.rt[ri]-ts)<60)?classifyPatch(Hh,Ss,Vv,SW,SH,Math.trunc(rec.rx[ri]*k),Math.trunc(rec.ry[ri]*k),rad):0;
+        vis[s]=vr; seen[s]=1;
+      }
+      prevSlot=slot;
+      while(fi<mids.length&&mids[fi][0]<t+step/2){
+        const [mid,j]=mids[fi++];
+        if(t-mid<=1000+step){ const f=fix[j]; fixaoi[j]=classifyPatch(Hh,Ss,Vv,SW,SH,Math.trunc(f[2]*k),Math.trunc(f[3]*k),rad); }
+      }
+    };
+    const rvfc="requestVideoFrameCallback" in HTMLVideoElement.prototype;
+    const onFrame=(now,meta)=>{ if(done) return; sample(meta&&meta.mediaTime!=null?meta.mediaTime:v.currentTime); v.requestVideoFrameCallback(onFrame); };
+    const onRAF=()=>{ if(done) return; if(!v.paused) sample(v.currentTime); requestAnimationFrame(onRAF); };
+    // browsers stop drawing frames in a hidden tab, so pause and carry on when it is back
+    const onVis=()=>{ if(done) return; if(document.hidden) v.pause(); else { v.playbackRate=SCAN_RATE; v.play().catch(()=>{}); } };
+    document.addEventListener("visibilitychange",onVis);
+    const wd=setInterval(()=>{
+      if(done) return;
+      if(document.hidden){ lastProg=performance.now(); return; }
+      if(performance.now()-lastProg>20000){
+        if(v.duration&&v.currentTime>=v.duration-0.5) return finish();
+        try{ v.currentTime=v.currentTime+0.5; }catch(_){}
+        v.play().catch(()=>{}); lastProg=performance.now();
+      }
+    },2000);
+    v.addEventListener("loadedmetadata",()=>{
+      const W=v.videoWidth||rec.w||1600, H=v.videoHeight||rec.h||1200;
+      k=SW/W; SH=Math.round(H*k); rad=Math.max(4,Math.round(42*k));
+      const cv=document.createElement("canvas"); cv.width=SW; cv.height=SH;
+      cx=cv.getContext("2d",{willReadFrequently:true}); cx.imageSmoothingEnabled=true; cx.imageSmoothingQuality="high";   // closest to OpenCV's area resize
+      Hh=new Uint8Array(SW*SH); Ss=new Uint8Array(SW*SH); Vv=new Uint8Array(SW*SH);
+      v.playbackRate=SCAN_RATE;
+      if(rvfc) v.requestVideoFrameCallback(onFrame); else requestAnimationFrame(onRAF);
+      if(!document.hidden) v.play().catch(()=>fail("the browser would not play the scene video"));
+    },{once:true});
+    v.addEventListener("ended",finish);
+    v.addEventListener("error",()=>fail("the browser could not open the scene video"));
+    v.src=rec.videoUrl;
+  });
+}
+function chaptersFromVis(vis,minS=4,gapS=10,thr=8){   // stretches where the red vessel fills a visible part of the frame
+  const step=1/AOI_HZ, k=Math.round(2/step), sm=[]; let run=0;
+  for(let i=0;i<vis.length;i++){ run+=vis[i]>=thr?1:0; if(i>=k) run-=vis[i-k]>=thr?1:0; sm.push(run>=k*0.5); }
+  sm.push(false);
+  const segs=[]; let s=null;
+  sm.forEach((v,i)=>{ if(v&&s===null) s=i; else if(!v&&s!==null){ segs.push([s*step,i*step]); s=null; } });
+  const merged=[];
+  segs.forEach(([a,b])=>{ const l=merged[merged.length-1]; if(l&&a-l[1]<gapS) l[1]=b; else merged.push([a,b]); });
+  return merged.filter(([a,b])=>b-a>=minS).map(([a,b])=>[Math.round((a-1)*10)/10,Math.round(b*10)/10]);
+}
+
+/* ---- the sortie from the loaded recordings */
+function assembleSortie(keys){
+  const ps=keys.map(key=>{
+    const d=SLOT_DEF[key], r=LD[key].rec, a=r.areas;
+    const fix=r.fix.map((f,i)=>{ const g=f.slice(); g[4]=a&&a.fixaoi?(a.fixaoi[i]||0):0; return g; });
+    return {role:d.role,label:d.label,where:d.where,inside:d.inside,folder:r.folder,ready:true,
+      video:r.video.name,videoUrl:r.videoUrl,startNs:r.startStr,startUs:r.startUs,durS:Math.round(r.durMs)/1000,w:r.w,h:r.h,
+      recName:(r.info.template_data||{}).recording_name||"",
+      gazeHz:GAZE_HZ,gxA:r.gx,gyA:r.gy,fix,blinks:r.blinks,imuHz:IMU_HZ,headA:r.head,
+      aoiHz:AOI_HZ,aoiA:a?a.lab:null,visA:a?a.vis:null,chapters:a?chaptersFromVis(a.vis):[],
+      fixS:fix.map(f=>f[0]),blS:r.blinks.map(b=>b[0]),_dec:true};
+  });
+  const t0=Math.min(...ps.map(p=>p.startUs)), t1=Math.max(...ps.map(p=>p.startUs+p.durS*1e6));
+  ps.forEach(p=>{ p.offsetS=Math.round((p.startUs-t0)/100)/1e4; p.chapters=p.chapters.map(([a,b])=>[a+p.offsetS,b+p.offsetS]); });
+  const no=keys.map(k=>LD[k].rec.sortieNo).find(x=>x!=null)||1;
+  return {built:new Date().toISOString(),local:true,sorties:[{id:no,name:"Sortie "+no,parts:ps,
+    startNs:ps.find(p=>p.startUs===t0).startNs,durS:Math.round((t1-t0)/1000)/1000,
+    crewStartS:Math.round(Math.max(...ps.map(p=>p.startUs-t0))/1000)/1000}]};
+}
+function resetViewer(){
+  pauseAll(); cancelLights();
+  live.forEach(p=>{ if(p.v){ p.v.removeAttribute("src"); p.v.load(); } });
+  S=null; parts=[]; live=[]; P.started=false; P.t=0;
+  $("sortieSel").classList.add("hidden"); $("stage").innerHTML="";
+}
+function dropLoadedSortie(){ if(DATA&&DATA.local){ resetViewer(); DATA=null; } updateHomeStatus(); }
+
+/* ---- the Load page */
+function setSteps(n){ [1,2,3].forEach(i=>{ const e=$("ls"+i); e.classList.toggle("on",i===n); e.classList.toggle("done",i<n); }); }
+const ICON_FOLDER=`<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10v6M9 13l3-3 3 3"/></svg>`;
+function renderSlot(key){
+  const d=SLOT_DEF[key], s=LD[key], el=$("slot-"+key), body=el.querySelector(".sbody");
+  const [tc,tt]={empty:["navy","Needed"],reading:["navy","Reading"],ready:["","Added"],error:["red","Check folder"],analysing:["","Analysing"],done:["","Ready"]}[s.st];
+  el.querySelector(".st").outerHTML=`<span class="st tag ${tc}"><span>${tt}</span></span>`;
+  const drop=`<div class="drop" data-pick role="button" tabindex="0" aria-label="Choose the ${d.label.toLowerCase()}'s folder">${ICON_FOLDER}
+      <b>Drop the ${esc(d.label.toLowerCase())}'s folder</b>
+      <p>The unzipped Neon export, for example <code>${d.eg}</code>. It holds <code>gaze.csv</code> and the scene video.</p>
+      <span class="or">or</span><span class="dl alt"><span>Choose folder</span></span></div>`;
+  if(s.st==="empty"){ body.innerHTML=drop; return; }
+  if(s.st==="error"){ body.innerHTML=`<div style="padding:14px 14px 0"><div class="serr"><b>That folder didn't work.</b> ${esc(s.err)}</div></div>`+drop; return; }
+  if(s.st==="reading"){ body.innerHTML=`<div class="sinfo"><div class="fold">Reading files</div><div class="meta">${esc(s.dir||"")}</div><div class="pbar shimmer" style="height:8px"></div></div>`; return; }
+  const r=s.rec, when=new Date(r.startUs/1000).toLocaleString("en-GB",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+  const ck=(ok,t)=>`<li class="${ok?"":"no"}"><i>${ok?"✓":"–"}</i>${t}</li>`;
+  const areaTxt=r.areas?"Area labels":"Area labels · step 2";
+  const pr=s.st==="analysing"?`<div class="sprog"><div class="pl"><span>Reading the scene video</span><span class="pc">0%</span></div><div class="pbar"><i></i></div></div><div class="sprev"></div>`
+          :s.st==="done"?`<div class="sprog"><div class="pl"><span>Areas ready${r.areasFrom?" · "+esc(r.areasFrom):""}</span><span>100%</span></div><div class="pbar ok"><i style="width:100%"></i></div></div>`:"";
+  body.innerHTML=`<div class="sinfo">
+      <div><div class="fold">${esc(r.folder)}</div><div class="meta">Recorded ${esc(when)} · ${fmt(r.durMs/1000)} long · ${r.fix.length.toLocaleString("en-GB")} fixations</div></div>
+      <ul class="checks">${ck(true,"Gaze")}${ck(true,"Scene video")}${ck(r.has.fix,"Fixations")}${ck(r.has.blinks,"Blinks")}${ck(r.has.imu,"Head movement")}${ck(!!r.areas,areaTxt)}</ul>
+      ${s.warn?`<div class="serr">${esc(s.warn)}</div>`:""}
+      ${pr}
+      <div class="sacts">${loadBusy?"":`<button class="topbtn" data-pick><span>Change folder</span></button>`}</div>
+    </div>`;
+}
+function setProg(key,f){
+  const el=$("slot-"+key); if(!el) return;
+  const i=el.querySelector(".pbar i"), pc=el.querySelector(".pc");
+  if(i) i.style.width=(f*100).toFixed(1)+"%"; if(pc) pc.textContent=Math.floor(f*100)+"%";
+}
+function updateGo(){
+  const have=SLOT_KEYS.filter(k=>LD[k].rec&&LD[k].st!=="error"), b=$("lGo"), m=$("lMsg");
+  const reading=SLOT_KEYS.some(k=>LD[k].st==="reading");
+  b.disabled=loadBusy||reading||!have.length;
+  const todo=have.filter(k=>!LD[k].rec.areas);
+  b.querySelector("span").textContent=todo.length?"Analyse and open sortie":"Open sortie";
+  const mins=todo.length?Math.max(1,Math.ceil(Math.max(...todo.map(k=>LD[k].rec.durMs))/1000/SCAN_RATE/60)):0;
+  const est=mins?` Analysing takes about ${mins} minute${mins>1?"s":""}.`:" Ready to open.";
+  const built=window.SORTIE_DATA&&window.SORTIE_DATA.sorties&&window.SORTIE_DATA.sorties.length;
+  if(loadBusy) m.innerHTML="Analysing the scene videos. <b>Keep this tab open and in front</b>; the sortie opens when both are done.";
+  else if(reading) m.textContent="Reading files…";
+  else if(!have.length) m.innerHTML="Add the pilot's and the aircrewman's folders to begin."+(built?` This computer also has a sortie built with <code>tools/build_sortie.py</code>: <button class="linkbtn" id="lUseBuilt">open that instead</button>.`:"");
+  else if(have.length===1){ const got=SLOT_DEF[have[0]].label.toLowerCase(), miss=have[0]==="pilot"?"aircrewman":"pilot"; m.textContent=`Add the ${miss}'s folder too, or open with the ${got} only.`+est; }
+  else {
+    const [a,c]=have.map(k=>LD[k].rec), apart=a.startUs+a.durMs*1000<c.startUs||c.startUs+c.durMs*1000<a.startUs;
+    m.innerHTML=(apart?`<b style="color:#ffb3ad">These two recordings do not overlap in time.</b> Check they are from the same sortie.`:"Both crew members added.")+est;
+  }
+  const u=$("lUseBuilt"); if(u) u.onclick=()=>{ resetViewer(); DATA=window.SORTIE_DATA; updateHomeStatus(); go("sortie"); };
+  if(!loadBusy) setSteps(have.length&&!todo.length&&DATA&&DATA.local?3:1);
+}
+function updateHomeStatus(){
+  const st=$("sortieStatus"), s=sortieList()[0];
+  st.innerHTML=s?`<span class="tag"><span>Loaded</span></span><span>${esc(s.name)} · ${s.parts.filter(p=>p.ready).map(p=>esc(p.label)).join(" + ")}</span>`
+                :`<span class="tag"><span>Step 1</span></span><span>Load the crew recordings</span>`;
+}
+async function takeFiles(key,listP){
+  if(loadBusy) return;
+  const prev=LD[key];
+  LD[key]={st:"reading"}; renderSlot(key); updateGo();
+  let list; try{ list=await listP; }catch(_){ LD[key]={st:"error",err:"The browser could not read that folder. Try the Choose folder button instead."}; renderSlot(key); return updateGo(); }
+  const exps=findExports(list);
+  let assign={};
+  if(!exps.length){ LD[key]={st:"error",err:"No gaze.csv found. Choose the unzipped Neon \"Timeseries Data + Scene Video\" export for this crew member."}; renderSlot(key); return updateGo(); }
+  if(exps.length===1) assign[key]=exps[0];
+  else exps.forEach(e=>{ const r=guessRole(e.dir); if(r&&!assign[r]) assign[r]=e; });
+  if(!Object.keys(assign).length){ LD[key]={st:"error",err:`Found ${exps.length} recordings but could not tell who is who. Add them one at a time, or name the folders Pilot_… and Aircrew_….`}; renderSlot(key); return updateGo(); }
+  if(!assign[key]){ LD[key]=prev; renderSlot(key); }
+  await Promise.all(Object.entries(assign).map(([k,e])=>loadExport(k,e)));
+  const n=Object.keys(assign).length; if(n>1) toast(`Added ${n} recordings: ${Object.keys(assign).map(k=>SLOT_DEF[k].label).join(" and ")}.`);
+}
+async function loadExport(key,exp){
+  const old=LD[key];
+  LD[key]={st:"reading",dir:exp.dir}; renderSlot(key); updateGo();
+  dropLoadedSortie();
+  if(old&&old.rec&&old.rec.videoUrl) URL.revokeObjectURL(old.rec.videoUrl);
+  try{ LD[key]={st:"ready",rec:await readExport(exp)}; }
+  catch(e){ console.error(e); LD[key]={st:"error",err:e.message||String(e)}; }
+  renderSlot(key); updateGo();
+}
+async function analyseAndOpen(){
+  const keys=SLOT_KEYS.filter(k=>LD[k].rec&&LD[k].st!=="error");
+  if(loadBusy||!keys.length) return;
+  loadBusy=true; setSteps(2); updateGo();
+  keys.forEach(k=>{ const s=LD[k]; s.warn=""; s.st=s.rec.areas?"done":"analysing"; renderSlot(k); });
+  await Promise.all(keys.filter(k=>LD[k].st==="analysing").map(async k=>{
+    const s=LD[k];
+    try{ s.rec.areas=await analyseVideo(s.rec,f=>setProg(k,f),$("slot-"+k).querySelector(".sprev")); s.rec.areasFrom="worked out just now"; idb.set(s.rec.areaKey,s.rec.areas); s.st="done"; }
+    catch(e){ console.error(e); s.st="ready"; s.warn=`Area labels could not be worked out (${e.message}). The sortie opens without them.`; }
+  }));
+  loadBusy=false;
+  keys.forEach(renderSlot);
+  resetViewer(); DATA=assembleSortie(keys); updateHomeStatus(); updateGo(); setSteps(3);
+  go("sortie");
+}
+function buildSlots(){
+  $("slots").innerHTML=SLOT_KEYS.map(k=>{ const d=SLOT_DEF[k]; return `<article class="slot panel cut" id="slot-${k}">
+      <div class="ohead"><span class="tag${k==="aircrew"?" c2":""}"><span>${esc(d.label)}</span></span><span class="where">${esc(d.where)}</span><span class="sp"></span><span class="st"></span></div>
+      <div class="sbody"></div><input type="file" webkitdirectory multiple hidden></article>`; }).join("");
+  SLOT_KEYS.forEach(k=>{
+    const el=$("slot-"+k), inp=el.querySelector("input"); let depth=0;
+    const hl=on=>{ el.classList.toggle("over",on); const d=el.querySelector(".drop"); if(d) d.classList.toggle("over",on); };
+    el.addEventListener("click",e=>{ if(e.target.closest("[data-pick]")&&!loadBusy) inp.click(); });
+    el.addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&e.target.matches(".drop")){ e.preventDefault(); if(!loadBusy) inp.click(); } });
+    inp.addEventListener("change",()=>{ const list=[...inp.files].map(f=>({path:f.webkitRelativePath||f.name,file:f})); inp.value=""; if(list.length) takeFiles(k,Promise.resolve(list)); });
+    el.addEventListener("dragenter",e=>{ e.preventDefault(); depth++; if(!loadBusy) hl(true); });
+    el.addEventListener("dragover",e=>{ e.preventDefault(); e.dataTransfer.dropEffect=loadBusy?"none":"copy"; });
+    el.addEventListener("dragleave",()=>{ if(--depth<=0){ depth=0; hl(false); } });
+    el.addEventListener("drop",e=>{ e.preventDefault(); depth=0; hl(false); if(!loadBusy) takeFiles(k,filesFromDrop(e.dataTransfer)); });
+    renderSlot(k);
+  });
+  // a file dropped beside a card should not make the browser navigate away
+  window.addEventListener("dragover",e=>e.preventDefault());
+  window.addEventListener("drop",e=>e.preventDefault());
+  $("lGo").onclick=analyseAndOpen;
+  $("lForget").onclick=async()=>{ await idb.clear(); toast("Saved analysis cleared from this browser."); };
+  updateHomeStatus(); updateGo();
+}
+function enterLoad(){ updateGo(); }
+
 /* ---------------------------------------------------------------- boot */
 (function boot(){
-  const list=sortieList(), st=$("sortieStatus");
-  if(!DATA){ st.innerHTML=`<span class="tag navy"><span>No data in this copy</span></span><span>Sortie data stays on the squadron computer</span>`; }
-  else {
-    const s=list[0], rd=s?s.parts.filter(p=>p.ready):[];
-    const pilotIn=rd.some(isPilot);
-    st.innerHTML=`<span class="tag"><span>${rd.length>=2?"Ready":"Partial"}</span></span><span>${list.length} sortie${list.length===1?"":"s"} · ${rd.map(p=>esc(p.label)).join(" + ")||"no recordings"}${pilotIn?"":" · pilot to come"}</span>`;
-  }
+  buildSlots();
   requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.add("ready")));
   const h=location.hash.replace("#","");
-  if(h==="sortie"||h==="sim") setTimeout(()=>go(h,true),60);
+  if(h==="sortie"||h==="sim"||h==="load") setTimeout(()=>go(h,true),60);
 })();
 </script>
 </body>

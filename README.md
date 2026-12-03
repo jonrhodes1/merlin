@@ -14,6 +14,7 @@ The small local server lets the browser jump around inside the large scene video
 ## What is in it
 
 - **Home:** the Merlin, the 814 crest, and two routes: Simulation (in development) and Sortie.
+- **Load sortie:** the first step of Sortie. Drop the pilot's and the aircrewman's Neon export folders on their cards (or one folder holding both) and press **Analyse and open sortie**. Everything is read in the browser; nothing is uploaded.
 - **Sortie:** start lights, then both onboard views in sync. Live gaze, fixations and scan path; a crew timing tower with shared vessel attention over the last 30 seconds; a 60-second telemetry trace; and an analyst panel for each crew member.
 - **Debrief:** at the bottom of the Sortie page. A cockpit-style summary of the whole crew window (dials, sector times, head-to-head bars, a full trace) and training notes that link the numbers to published research.
   - **Download cockpit (PNG):** the summary image, 1920 x 1080.
@@ -22,6 +23,18 @@ The small local server lets the browser jump around inside the large scene video
 Keys on the Sortie page: Space play or pause, Left and Right arrows 5 s, comma and full stop frame step, R replay with start lights.
 
 ## Adding recordings
+
+### In the browser (any copy, including GitHub Pages)
+
+1. In Pupil Cloud, download each recording as **Timeseries Data + Scene Video** and unzip it.
+2. Open the viewer, choose **Sortie**, and drop the pilot's folder on the Pilot card and the aircrewman's folder on the Aircrewman card (or click a card and choose the folder). A folder holding both, such as one containing `Pilot_Sortie_1` and `Aircrew_Sortie_1`, can be dropped on either card.
+3. Press **Analyse and open sortie**. The page scans each scene video at 8x speed to label the areas, so a 20-minute recording takes about 3 minutes. Keep the tab open and in front while it runs.
+
+The files are opened by the browser on that computer and are never uploaded, so the viewer shows nothing to anyone who does not have the recordings. To save time on the next load, the browser keeps the area labels only (no video, gaze points or names); **Forget saved analysis** on the Load page clears them. If a folder contains the `_sortie_cache.json` written by `tools/build_sortie.py`, those labels are reused and no scan is needed.
+
+Browser labels agree with the Python builder's about 9 times in 10 (sectors match closely); small differences come from frame timing and scaling. Use Chrome, Edge or Safari.
+
+### With the Python builder (this computer)
 
 1. Put each Neon **Timeseries Data + Scene Video** export in a folder named `<Role>_Sortie_<n>` next to `index.html`, for example `Pilot_Sortie_1`, `Aircrew_Sortie_1`, `P1_Sortie_2`, `P2_Sortie_2`, `Observer_Sortie_2`. Keep the export's own layout (the dated recording folder with `gaze.csv`, the scene `*.mp4`, `fixations.csv`, `blinks.csv`, `imu.csv`, `world_timestamps.csv`, `info.json`).
 2. Run `python3 tools/build_sortie.py`. It rebuilds `assets/sortie_data.js`. The video analysis takes about a minute per 20-minute recording and is cached.
@@ -45,13 +58,13 @@ The repository contains viewer source and documentation only. The `.gitignore`
 keeps all images, Neon exports, scene videos, `assets/sortie_data.js` (derived
 gaze data), phone photos, documents and generated build files on this computer.
 The Pages workflow adds an empty data stub to the published copy, which uses
-CSS-only backgrounds and reports "No data in this copy". Do not add gaze data,
-recordings, voices, faces or identifying media to the public repository.
+CSS-only backgrounds. On that copy a sortie is viewed by loading the recordings
+on the Load sortie page; they are read in the visitor's browser and never sent
+anywhere. Do not add gaze data, recordings, voices, faces or identifying media
+to the public repository.
 
 Pushing to `main` runs `.github/workflows/pages.yml` and publishes the static
-site with GitHub Pages. To use the viewer with recordings, clone the repository
-onto the authorized local computer, add the export folders there, and run
-`python3 tools/build_sortie.py`. Keep the generated data and recordings local.
+site with GitHub Pages. Keep the recordings and any generated data local.
 
 Before sharing this project publicly, confirm that the text and code can be
 shared with the squadron and under the relevant ethics approval. Add a licence
