@@ -9,8 +9,18 @@ Pilot_Sortie_1) and writes assets/sortie_data.js, which index.html loads.
   python3 tools/build_sortie.py            # build (uses cached video analysis)
   python3 tools/build_sortie.py --fresh    # redo the video analysis
   python3 tools/build_sortie.py --debug    # also write check images to assets/_build
+  python3 tools/build_sortie.py --only Pilot_Sortie_2   # analyse one folder now
 
-Needs Python 3.8+. Video areas (vessel / outside / inside aircraft) need
+Scenarios. Each sortie is one of these, worked out from the scene videos
+(or set by hand in sorties.json next to index.html):
+  vessel   winching to a vessel: the target is the red-hulled vessel
+  terrain  winching over land, cliffs or an island: the target is the land
+  open     neither found: areas are outside / inside only
+Both detectors run on every video, so changing the scenario never needs a
+new video pass. sorties.json example:
+  {"2": {"scenario": "terrain", "title": "Cliff and island insertion"}}
+
+Needs Python 3.8+. Video areas (target / outside / inside aircraft) need
 opencv-python and numpy; without them everything else still builds.
 """
 import argparse, array, base64, csv, glob, json, math, os, re, sys, time
@@ -22,7 +32,8 @@ GAZE_HZ = 50          # resampled gaze rate written for the page
 AOI_HZ = 10           # rate of the automatic area labels
 IMU_HZ = 10
 CACHE_NAME = "_sortie_cache.json"
-CACHE_VERSION = 4
+CACHE_VERSION = 5
+SCENARIOS = ("vessel", "terrain")
 AUDIO_EXT = (".m4a", ".mp3", ".wav", ".aac", ".ogg", ".opus", ".flac")
 
 ROLE_INFO = {  # label, where, name for "inside"
@@ -35,8 +46,15 @@ ROLE_INFO = {  # label, where, name for "inside"
 }
 ROLE_ORDER = {"pilot": 0, "p1": 0, "p2": 1, "observer": 2, "aircrew": 3, "aircrewman": 3}
 
-# Area codes shared with index.html
-AOI_NONE, AOI_VESSEL, AOI_OUTSIDE, AOI_INSIDE = 0, 1, 2, 3
+# Area codes shared with index.html. Code 1 is the scenario's target:
+# the vessel in a vessel transfer, the land in a terrain insertion.
+AOI_NONE, AOI_TARGET, AOI_OUTSIDE, AOI_INSIDE = 0, 1, 2, 3
+AOI_VESSEL = AOI_TARGET
+
+# Chapters (sectors) per scenario: vis threshold (0-100), smoothing window (s),
+# shortest sector (s), gaps merged (s)
+CHAPTER_RULES = {"vessel": (8, 2, 4, 10), "terrain": (50, 6, 15, 20)}
+SCEN_TITLE = {"vessel": "Vessel transfer", "terrain": "Cliff and island insertion", "open": "Open water"}
 
 
 def log(*a):
@@ -165,7 +183,7 @@ def load_export(exp):
 
 # ---------------------------------------------------------------- video areas
 def classify_patch(hsv, x, y, r, np):
-    """Label a gaze patch from colour and texture.
+    """Vessel scenario. Label a gaze patch from colour and texture.
 
     Vessel: the patch is mostly saturated red (the target vessel).
     Outside: the wider area round the gaze point is sea or sky (mid to bright,
@@ -201,7 +219,82 @@ def classify_patch(hsv, x, y, r, np):
     return AOI_INSIDE
 
 
+def warm_mask(H, S, V):
+    """Rock, cliff and earth: orange to red-brown, not the saturated vessel red."""
+    red = ((H <= 8) | (H >= 170)) & (S >= 110) & (V >= 90)
+    return ((H <= 25) | (H >= 165)) & (S >= 40) & (V >= 60) & ~red
+
+
+def lap_mean(gray, x, y, r):
+    """Mean absolute 4-neighbour Laplacian in the patch: how rough it looks."""
+    h, w = gray.shape
+    x0, x1 = max(1, x - r), min(w - 1, x + r + 1)
+    y0, y1 = max(1, y - r), min(h - 1, y + r + 1)
+    if x1 <= x0 or y1 <= y0:
+        return 0.0
+    c = gray[y0:y1, x0:x1]
+    s = gray[y0 - 1:y1 - 1, x0:x1] + gray[y0 + 1:y1 + 1, x0:x1] + gray[y0:y1, x0 - 1:x1 - 1] + gray[y0:y1, x0 + 1:x1 + 1]
+    return float(abs(s - 4 * c).mean())
+
+
+def classify_terrain(hsv, gray, x, y, r, np):
+    """Terrain scenario. Label a gaze patch as land, outside or inside.
+
+    Land: mostly rock-coloured (orange to red-brown) and rough, or grey and
+    rough right beside rock (granite, lichen, the landing site).
+    Outside: sea, sky and white water. Inside: the rest (cabin, cockpit, crew).
+    Gloves and faces share the rock's colour, so a rough, high-contrast warm
+    patch low in the frame (where hands and kit sit) counts as inside.
+    Checked by eye against 148 fixations from Sortie 2: 99% agreement for the
+    pilot, 86% for the aircrewman (about 9 in 10 overall). The thresholds were
+    set on that sample, so expect a little less on new footage. Hands, kit, the
+    winch hook and the winchman are the usual confusions.
+    """
+    h, w = hsv.shape[:2]
+    if x < 0 or y < 0 or x >= w or y >= h:
+        return AOI_NONE
+
+    def patch(rr):
+        x0, x1 = max(0, x - rr), min(w, x + rr + 1)
+        y0, y1 = max(0, y - rr), min(h, y + rr + 1)
+        return hsv[y0:y1, x0:x1].reshape(-1, 3).astype(np.int16)
+
+    p = patch(r)
+    H, S, V = p[:, 0], p[:, 1], p[:, 2]
+    warm = float(warm_mask(H, S, V).mean())
+    q = patch(r * 3)
+    QH, QS, QV = q[:, 0], q[:, 1], q[:, 2]
+    qwarm = float(warm_mask(QH, QS, QV).mean())
+    vsd = float(V.std())
+    hands_zone = y >= 0.6 * h and vsd >= 38
+    if not hands_zone and warm >= 0.6 and qwarm >= 0.6:
+        return AOI_TARGET                       # rock, even in shadow
+    if (V < 70).mean() >= 0.40:
+        return AOI_INSIDE
+    lap = lap_mean(gray, x, y, r)
+    if not hands_zone:
+        if warm >= 0.30 and lap >= 6:
+            return AOI_TARGET
+        greyish = float(((S < 45) & (V >= 70)).mean())
+        if qwarm >= 0.25 and warm + greyish >= 0.6 and lap >= 8:
+            return AOI_TARGET
+        if qwarm >= 0.35 and warm >= 0.15:
+            return AOI_TARGET                   # a ridge or cliff edge against the sky
+    sea = float(((H >= 75) & (H <= 110) & (S >= 30) & (V >= 60)).mean())
+    outside_like = float(((QV >= 105) & (QS <= 85)).mean())
+    if sea >= 0.5:
+        return AOI_OUTSIDE
+    if outside_like >= 0.55 and vsd < 30 and warm < 0.15:
+        return AOI_OUTSIDE
+    if outside_like >= 0.65 and qwarm < 0.1 and warm < 0.1 and float((V < 90).mean()) < 0.1:
+        return AOI_OUTSIDE                      # surf and white water
+    return AOI_INSIDE
+
+
 def video_areas(exp, d, scale_w=400, debug=False):
+    """One pass over the scene video. Every 100 ms, and for every fixation, the
+    gaze patch is labelled by both scenario classifiers, and the frame's share
+    of vessel red and of rock is kept, so the scenario can be chosen afterwards."""
     try:
         import cv2, numpy as np
     except ImportError:
@@ -223,16 +316,21 @@ def video_areas(exp, d, scale_w=400, debug=False):
     nfr = len(wts) or int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
     step_ms = 1000 / AOI_HZ
     n = int(d["dur_ms"] / step_ms) + 1
-    lab = bytearray(n)              # gaze area per 100 ms
-    vis = bytearray(n)              # % of frame that is vessel-red per 100 ms (0-100)
+    lab = {s: bytearray(n) for s in SCENARIOS}     # gaze area per 100 ms
+    vis = {s: bytearray(n) for s in SCENARIOS}     # % of frame that is vessel red / rock, x4 (25% = 100)
     raw = d["raw"]
     ri = 0
     fix = d["fix"]
+    faoi = {s: [AOI_NONE] * len(fix) for s in SCENARIOS}
     fix_mid = sorted(((f[0] + f[1] / 2, j) for j, f in enumerate(fix)))
     fi = 0
     dbg = []
     t0 = time.time()
     next_slot = 0
+
+    def both(hsv, gray, x, y):
+        return {"vessel": classify_patch(hsv, x, y, rad, np), "terrain": classify_terrain(hsv, gray, x, y, rad, np)}
+
     for fr in range(nfr):
         ok = cap.grab()
         if not ok:
@@ -247,59 +345,71 @@ def video_areas(exp, d, scale_w=400, debug=False):
         next_slot = slot + 1
         small = cv2.resize(img, (scale_w, sh), interpolation=cv2.INTER_AREA)
         hsv = cv2.cvtColor(small, cv2.COLOR_BGR2HSV)
-        Hh, Ss, Vv = hsv[:, :, 0], hsv[:, :, 1], hsv[:, :, 2]
+        gray = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY).astype(np.float32)
+        Hh, Ss, Vv = [hsv[:, :, i].astype(np.int16) for i in range(3)]
         red_frac = (((Hh <= 8) | (Hh >= 170)) & (Ss >= 110) & (Vv >= 90)).mean()
+        rock_frac = warm_mask(Hh, Ss, Vv).mean()
         if slot < n:
-            vis[slot] = min(100, int(round(red_frac * 100 * 4)))  # x4: 25% of frame = 100
+            vis["vessel"][slot] = min(100, int(round(red_frac * 400)))
+            vis["terrain"][slot] = min(100, int(round(rock_frac * 400)))
         # gaze nearest this frame
         while ri + 1 < len(raw) and raw[ri + 1][0] <= t:
             ri += 1
         g = raw[ri] if raw else None
-        code = AOI_NONE
-        if g and g[3] and abs(g[0] - t) < 60:
-            code = classify_patch(hsv, int(g[1] * k), int(g[2] * k), rad, np)
-        if slot < n:
-            lab[slot] = code
+        if g and g[3] and abs(g[0] - t) < 60 and slot < n:
+            c = both(hsv, gray, int(g[1] * k), int(g[2] * k))
+            for s in SCENARIOS:
+                lab[s][slot] = c[s]
         # fixations whose midpoint falls in this slot
         while fi < len(fix_mid) and fix_mid[fi][0] < t + step_ms / 2:
             mid, j = fix_mid[fi]
             if abs(mid - t) <= step_ms:
                 f = fix[j]
-                f[4] = classify_patch(hsv, int(f[2] * k), int(f[3] * k), rad, np)
-                if debug and len(dbg) < 40 and j % 60 == 0:
-                    dbg.append((small.copy(), int(f[2] * k), int(f[3] * k), f[4], t))
+                c = both(hsv, gray, int(f[2] * k), int(f[3] * k))
+                for s in SCENARIOS:
+                    faoi[s][j] = c[s]
+                if debug and len(dbg) < 60 and j % 50 == 0 and f[1] >= 250:
+                    dbg.append((small.copy(), int(f[2] * k), int(f[3] * k), c, t))
             fi += 1
         if fr % 3000 == 0:
             log(f"    frame {fr}/{nfr}  {t/1000:6.0f} s  ({time.time()-t0:4.0f} s elapsed)")
     cap.release()
     # fill unlabelled fixations from the 10 Hz labels
-    for f in fix:
-        if f[4] == AOI_NONE:
-            s = int((f[0] + f[1] / 2) // step_ms)
-            if 0 <= s < n:
-                f[4] = lab[s]
+    for s in SCENARIOS:
+        for j, f in enumerate(fix):
+            if faoi[s][j] == AOI_NONE:
+                sl = int((f[0] + f[1] / 2) // step_ms)
+                if 0 <= sl < n:
+                    faoi[s][j] = lab[s][sl]
     if debug and dbg:
-        names = {0: "none", 1: "VESSEL", 2: "OUTSIDE", 3: "INSIDE"}
-        cols = {0: (128, 128, 128), 1: (0, 0, 255), 2: (255, 200, 0), 3: (0, 200, 0)}
-        tiles = []
-        for img, x, y, c, t in dbg:
-            cv2.circle(img, (x, y), rad, cols[c], 2)
-            cv2.putText(img, f"{names[c]} {t/1000:.0f}s", (6, 20), cv2.FONT_HERSHEY_SIMPLEX, 0.6, cols[c], 2)
-            tiles.append(img)
-        while len(tiles) % 5:
-            tiles.append(np.zeros_like(tiles[0]))
-        rows = [np.hstack(tiles[i:i + 5]) for i in range(0, len(tiles), 5)]
-        os.makedirs(os.path.join(ROOT, "assets", "_build"), exist_ok=True)
-        cv2.imwrite(os.path.join(ROOT, "assets", "_build", "aoi_check_%s.jpg" % os.path.basename(os.path.dirname(exp))), np.vstack(rows))
-    return {"lab": bytes(lab), "vis": bytes(vis), "fixaoi": [f[4] for f in fix], "w": W, "h": H_}
+        cols = {0: (128, 128, 128), 1: (0, 0, 255), 2: (255, 200, 0), 3: (200, 0, 200)}
+        for s, names in (("vessel", {0: "none", 1: "VESSEL", 2: "OUTSIDE", 3: "INSIDE"}),
+                         ("terrain", {0: "none", 1: "TERRAIN", 2: "OUTSIDE", 3: "INSIDE"})):
+            tiles = []
+            for img, x, y, c, t in dbg:
+                im = img.copy()
+                cv2.circle(im, (x, y), rad, cols[c[s]], 2)
+                cv2.putText(im, f"{names[c[s]]} {t/1000:.0f}s", (6, 20), cv2.FONT_HERSHEY_SIMPLEX, 0.6, cols[c[s]], 2)
+                tiles.append(im)
+            while len(tiles) % 6:
+                tiles.append(np.zeros_like(tiles[0]))
+            rows = [np.hstack(tiles[i:i + 6]) for i in range(0, len(tiles), 6)]
+            os.makedirs(os.path.join(ROOT, "assets", "_build"), exist_ok=True)
+            cv2.imwrite(os.path.join(ROOT, "assets", "_build", "aoi_check_%s_%s.jpg" % (os.path.basename(os.path.dirname(exp)), s)),
+                        np.vstack(rows), [cv2.IMWRITE_JPEG_QUALITY, 75])
+    return {"lab": {s: bytes(lab[s]) for s in SCENARIOS}, "vis": {s: bytes(vis[s]) for s in SCENARIOS},
+            "fixaoi": faoi, "w": W, "h": H_}
 
 
-def chapters_from_vis(vis, min_s=4, gap_s=10, thr=8):
-    """Stretches where the red vessel fills a visible part of the frame."""
+def chapters_from_vis(vis, scenario="vessel"):
+    """Stretches where the target fills a visible part of the frame:
+    the red vessel, or (terrain) land close enough to fill an eighth of the view."""
+    if scenario not in CHAPTER_RULES:
+        return []
+    thr, smooth_s, min_s, gap_s = CHAPTER_RULES[scenario]
     step = 1 / AOI_HZ
     on = [v >= thr for v in vis]
-    # smooth over 2 s
-    k = int(2 / step)
+    k = max(1, int(smooth_s / step))
     sm = []
     run = 0
     for i, v in enumerate(on):
@@ -321,7 +431,63 @@ def chapters_from_vis(vis, min_s=4, gap_s=10, thr=8):
             merged[-1][1] = b
         else:
             merged.append([a, b])
-    return [[round(a - 1, 1), round(b, 1)] for a, b in merged if b - a >= min_s]
+    lead = smooth_s / 2
+    return [[round(max(0, a - lead), 1), round(b, 1)] for a, b in merged if b - a >= min_s]
+
+
+def target_presence(vis):
+    """Share of the recording in which each target is clearly in view."""
+    out = {}
+    for s, thr in (("vessel", 4), ("terrain", 20)):   # 1% of frame red; 5% of frame rock
+        v = vis.get(s) or b""
+        out[s] = round(sum(1 for x in v if x >= thr) / len(v), 3) if v else 0.0
+    return out
+
+
+def pick_scenario(parts):
+    """vessel if the red vessel is in view for a good part of the sortie,
+    terrain if land is, otherwise open."""
+    pres = [p["_presence"] for p in parts if p.get("_presence")]
+    if not pres:
+        return "open"
+    v = sum(p["vessel"] for p in pres) / len(pres)
+    t = sum(p["terrain"] for p in pres) / len(pres)
+    if v >= 0.12:
+        return "vessel"
+    if t >= 0.25:
+        return "terrain"
+    return "open"
+
+
+def events_on_clock(exp, start):
+    """Events added in Pupil Cloud or the Neon app (not recording.begin/end): [ms, name]."""
+    p = os.path.join(exp, "events.csv")
+    out = []
+    if not os.path.exists(p):
+        return out
+    try:
+        idx, rows = read_csv(p)
+        for r in rows:
+            name = r[idx["name"]].strip()
+            if not name or name.startswith("recording."):
+                continue
+            out.append([round((int(r[idx["timestamp [ns]"]]) - start) / 1e6), name])
+    except (KeyError, ValueError, IndexError):
+        pass
+    return out
+
+
+def load_config():
+    p = os.path.join(ROOT, "sorties.json")
+    if not os.path.exists(p):
+        return {}
+    try:
+        c = json.load(open(p))
+        log("Using sorties.json")
+        return {str(k): v for k, v in c.items()}
+    except (OSError, ValueError) as e:
+        log(f"sorties.json could not be read ({e}); ignoring it")
+        return {}
 
 
 def audio_notes(d):
@@ -350,10 +516,11 @@ def video_meta(exp):
     return vid, w, h
 
 
-def build(fresh=False, debug=False):
+def build(fresh=False, debug=False, only=None):
     exps = find_exports()
     if not exps:
         log("No <Role>_Sortie_<n> folders found next to index.html")
+    config = load_config()
     sorties = {}
     for e in exps:
         role_key = e["role"].lower()
@@ -370,26 +537,30 @@ def build(fresh=False, debug=False):
         cache_p = os.path.join(exp, CACHE_NAME)
         key = [CACHE_VERSION, os.path.basename(vid or ""), os.path.getsize(vid) if vid else 0, len(d["fix"])]
         areas = None
-        if not fresh and os.path.exists(cache_p):
+        allowed = only is None or only.lower() == os.path.basename(e["dir"]).lower()
+        if not (fresh and allowed) and os.path.exists(cache_p):
             try:
                 c = json.load(open(cache_p))
                 if c.get("key") == key:
-                    areas = {"lab": base64.b64decode(c["lab"]), "vis": base64.b64decode(c["vis"]), "fixaoi": c["fixaoi"]}
+                    areas = {"lab": {s_: base64.b64decode(c["lab"][s_]) for s_ in SCENARIOS},
+                             "vis": {s_: base64.b64decode(c["vis"][s_]) for s_ in SCENARIOS},
+                             "fixaoi": c["fixaoi"]}
                     log("  areas: from cache")
             except Exception:
                 areas = None
-        if areas is None and vid:
-            log("  areas: analysing scene video (a few minutes)")
+        if areas is None and vid and allowed:
+            log("  areas: analysing scene video (about a minute per 20 minutes of video)")
             areas = video_areas(exp, d, debug=debug)
             if areas:
                 try:
-                    json.dump({"key": key, "lab": base64.b64encode(areas["lab"]).decode(),
-                               "vis": base64.b64encode(areas["vis"]).decode(), "fixaoi": areas["fixaoi"]}, open(cache_p, "w"))
+                    json.dump({"key": key,
+                               "lab": {s_: base64.b64encode(areas["lab"][s_]).decode() for s_ in SCENARIOS},
+                               "vis": {s_: base64.b64encode(areas["vis"][s_]).decode() for s_ in SCENARIOS},
+                               "fixaoi": areas["fixaoi"]}, open(cache_p, "w"))
                 except OSError:
                     pass
-        if areas:
-            for f, a in zip(d["fix"], areas["fixaoi"]):
-                f[4] = a
+        elif areas is None:
+            log("  areas: skipped this run (--only)")
         rel = lambda p_: os.path.relpath(p_, ROOT).replace(os.sep, "/")
         part.update({
             "ready": True,
@@ -402,13 +573,15 @@ def build(fresh=False, debug=False):
             "fix": d["fix"], "blinks": d["blinks"],
             "imuHz": IMU_HZ, "head": b64(d["head"]) if d["head"] is not None else None,
             "aoiHz": AOI_HZ,
-            "aoi": base64.b64encode(areas["lab"]).decode() if areas else None,
-            "vis": base64.b64encode(areas["vis"]).decode() if areas else None,
-            "chapters": chapters_from_vis(areas["vis"]) if areas else [],
             "audio": audio_notes(e["dir"]),
+            "events": events_on_clock(exp, d["start"]),
+            "_areas": areas,
+            "_presence": target_presence(areas["vis"]) if areas else None,
         })
         if part["audio"]:
             log(f"  audio notes: {', '.join(os.path.basename(a['src']) for a in part['audio'])}")
+        if part["_presence"]:
+            log(f"  target in view: vessel {part['_presence']['vessel']:.0%}, land {part['_presence']['terrain']:.0%} of the recording")
         log(f"  {d['dur_ms']/1000:.0f} s, {len(d['fix'])} fixations, {len(d['blinks'])} blinks")
 
     out = []
@@ -416,15 +589,49 @@ def build(fresh=False, debug=False):
         s = sorties[sid]
         s["parts"].sort(key=lambda p: ROLE_ORDER.get(p["role"], 9))
         ready = [p for p in s["parts"] if p["ready"]]
+        cfg = config.get(str(sid), {})
+        auto = pick_scenario(ready)
+        scen = cfg.get("scenario", auto)
+        if scen not in ("vessel", "terrain", "open"):
+            log(f"Sortie {sid}: unknown scenario '{scen}' in sorties.json, using '{auto}'")
+            scen = auto
+        s["scenario"] = scen
+        s["scenarioAuto"] = "scenario" not in cfg
+        s["title"] = cfg.get("title", SCEN_TITLE[scen])
+        log(f"Sortie {sid}: {s['title']} ({scen}, {'detected' if s['scenarioAuto'] else 'set in sorties.json'})")
+        lab_key = scen if scen in SCENARIOS else "vessel"   # open: outside/inside from the vessel rules, no target
+        for p in ready:
+            a = p.pop("_areas")
+            p.pop("_presence", None)
+            if a:
+                lab = a["lab"][lab_key]
+                fa = a["fixaoi"][lab_key]
+                if scen == "open":     # no target: fold any stray target labels into outside
+                    lab = bytes(AOI_OUTSIDE if v == AOI_TARGET else v for v in lab)
+                    fa = [AOI_OUTSIDE if v == AOI_TARGET else v for v in fa]
+                for f, v in zip(p["fix"], fa):
+                    f[4] = v
+                p["aoi"] = base64.b64encode(lab).decode()
+                p["vis"] = base64.b64encode(a["vis"][lab_key]).decode()
+                p["chapters"] = chapters_from_vis(a["vis"][lab_key], scen)
+            else:
+                p["aoi"] = p["vis"] = None
+                p["chapters"] = []
         if ready:
             t0 = min(int(p["startNs"]) for p in ready)
             t1 = max(int(p["startNs"]) + p["durS"] * 1e9 for p in ready)
             s["startNs"] = str(t0)
             s["durS"] = round((t1 - t0) / 1e9, 3)
             s["crewStartS"] = round(max((int(p["startNs"]) - t0) / 1e9 for p in ready), 3)
+            s["crewEndS"] = round(min((int(p["startNs"]) - t0) / 1e9 + p["durS"] for p in ready), 3)
+            ev = []
             for p in ready:
                 p["offsetS"] = round((int(p["startNs"]) - t0) / 1e9, 4)
-                p["chapters"] = [[a + p["offsetS"], b + p["offsetS"]] for a, b in p["chapters"]]
+                p["chapters"] = [[round(a + p["offsetS"], 1), round(b + p["offsetS"], 1)] for a, b in p["chapters"]]
+                ev += [[round(ms / 1000 + p["offsetS"], 2), name, p["role"]] for ms, name in p.pop("events", [])]
+            ev.sort()
+            ev += [[float(x["t"]), str(x["name"]), "config"] for x in cfg.get("events", []) if "t" in x and "name" in x]
+            s["events"] = sorted(ev)
         s["name"] = f"Sortie {sid}"
         out.append(s)
     data = {"built": time.strftime("%Y-%m-%d %H:%M"), "sorties": out}
@@ -441,5 +648,6 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--fresh", action="store_true", help="redo the video analysis")
     ap.add_argument("--debug", action="store_true", help="write area check images to assets/_build")
+    ap.add_argument("--only", metavar="FOLDER", help="analyse only this folder now (e.g. Pilot_Sortie_2); others use their cache")
     a = ap.parse_args()
-    build(fresh=a.fresh, debug=a.debug)
+    build(fresh=a.fresh, debug=a.debug, only=a.only)

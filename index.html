@@ -286,8 +286,8 @@ select.sel{appearance:none;-webkit-appearance:none;background:#050b18 url("data:
 .scrub .track{position:absolute;left:0;right:0;top:24px;height:8px;background:#0e1a30;overflow:hidden;transform:skewX(-20deg)}
 .scrub .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,var(--ember),var(--tiger2))}
 .scrub .pre{position:absolute;left:0;top:0;bottom:0;background:repeating-linear-gradient(45deg,#ffffff18 0 4px,transparent 4px 8px);z-index:1}
-.scrub .chap{position:absolute;top:16px;height:24px;background:#ff4d3d1f;border-left:2px solid var(--vessel);pointer-events:none}
-.scrub .chap span{position:absolute;left:4px;top:-15px;font:700 10px var(--f1font);letter-spacing:.1em;color:#ff9b91}
+.scrub .chap{position:absolute;top:16px;height:24px;background:color-mix(in srgb,var(--vessel) 13%,transparent);border-left:2px solid var(--vessel);pointer-events:none;transition:background .6s}
+.scrub .chap span{position:absolute;left:4px;top:-15px;font:700 10px var(--f1font);letter-spacing:.1em;color:color-mix(in srgb,var(--vessel) 55%,#fff)}
 .scrub .knob{position:absolute;top:14px;width:6px;height:28px;margin-left:-3px;background:#fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--tiger) 40%,transparent),0 4px 14px #000c;transform:skewX(-14deg)}
 .scrub .ticks{position:absolute;left:0;right:0;bottom:0;height:12px;font:600 10.5px var(--f1font);color:var(--faint)}
 .scrub .ticks span{position:absolute;transform:translateX(-50%)}
@@ -306,7 +306,7 @@ select.sel{appearance:none;-webkit-appearance:none;background:#050b18 url("data:
 .jrow{padding-top:0;border-top:0}
 #jumps{display:flex;flex-wrap:wrap;gap:6px}
 .jump{border:1px solid var(--line2);background:#050b18;padding:5px 12px;font:700 12px var(--f1font);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;color:#d7dfe8;display:inline-flex;gap:8px;align-items:center;transition:border-color .2s,background .2s}
-.jump:hover{border-color:var(--vessel);background:#ff4d3d14}
+.jump:hover{border-color:var(--vessel);background:color-mix(in srgb,var(--vessel) 8%,transparent)}
 .jump i{width:12px;height:6px;background:var(--vessel);transform:skewX(-20deg)}
 .jump.cj i{background:var(--gold)}
 .jump.cj:hover{border-color:var(--gold);background:#c9a24c14}
@@ -487,6 +487,50 @@ select.sel{appearance:none;-webkit-appearance:none;background:#050b18 url("data:
 #toast.show{opacity:1;transform:translate(-50%,0)}
 kbd{font:700 11px var(--f1font);border:1px solid var(--line2);border-bottom-width:2px;padding:1px 5px;color:#cfd8e2}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+
+/* ---------------------------------------------------------------- scenarios (vessel transfer, terrain insertion) */
+.scn{display:flex;align-items:center;gap:12px;padding:5px 14px 5px 6px;background:#050b18;border:1px solid var(--line2);border-left:3px solid var(--vessel);transform:skewX(-12deg);animation:scnIn .7s var(--out) both}
+.scn>*{transform:skewX(12deg)}
+.scn small{display:block;font:700 9.5px var(--f1font);letter-spacing:.22em;color:var(--faint);text-transform:uppercase}
+.scn b{display:block;font:900 italic 15px/1.1 var(--f1font);letter-spacing:.03em;text-transform:uppercase;color:#fff;white-space:nowrap}
+@keyframes scnIn{from{opacity:0;transform:skewX(-12deg) translateX(-14px)}to{opacity:1;transform:skewX(-12deg)}}
+@media(max-width:1500px){.scn .scnart{display:none}.scn{padding-left:12px}}
+@media(max-width:1250px){.scn{display:none}}
+#page-sortie .tt span,#page-sortie .topbtn{white-space:nowrap}
+.scnart{display:block;width:74px;height:40px;flex:none}
+.scnart svg,.bcard .art svg{width:100%;height:100%;display:block;overflow:visible}
+.sa-sea path{fill:none;stroke:#3cc8ff;stroke-width:1.6;stroke-linecap:round;opacity:.7;animation:saWave 2.6s linear infinite}
+.sa-sea path+path{opacity:.35;animation-duration:3.8s}
+@keyframes saWave{from{transform:translateX(0)}to{transform:translateX(-24px)}}
+.sa-heli{animation:saHover 3.2s ease-in-out infinite}
+@keyframes saHover{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+.sa-heli .body{fill:#d7dfe8}.sa-heli .boom{stroke:#d7dfe8;stroke-width:2.2;stroke-linecap:round}
+.sa-rotor{stroke:#fff;stroke-width:1.6;stroke-linecap:round;transform-box:fill-box;transform-origin:center;animation:saRotor .18s linear infinite}
+@keyframes saRotor{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.15)}}
+.sa-wire{transform-box:view-box;animation:saSwing 2.8s ease-in-out infinite}
+.sa-wire line{stroke:#ead08a;stroke-width:1;stroke-dasharray:2 1.5}
+.sa-wire circle{fill:var(--tiger)}
+@keyframes saSwing{0%,100%{transform:rotate(4deg)}50%{transform:rotate(-4deg)}}
+.sa-tgt{fill:var(--vessel);transition:fill .6s}
+.sa-tgt2{fill:color-mix(in srgb,var(--vessel) 55%,#050b18)}
+.bpick{margin:0 0 22px}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.bcard{position:relative;display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:center;padding:14px 18px 14px 16px;border:0;cursor:pointer;text-align:left;color:var(--ink);
+  background:linear-gradient(180deg,var(--panel2),var(--panel));outline:1px solid var(--line);transition:transform .35s var(--out),filter .35s,outline-color .35s;animation:bcIn .6s var(--out) both}
+.bcard:nth-child(2){animation-delay:.08s}.bcard:nth-child(3){animation-delay:.16s}.bcard:nth-child(4){animation-delay:.24s}
+@keyframes bcIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.bcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--bc,var(--vessel))}
+.bcard:hover,.bcard:focus-visible{transform:translateY(-4px);outline-color:var(--bc,var(--vessel));filter:drop-shadow(0 0 18px color-mix(in srgb,var(--bc,var(--vessel)) 30%,transparent))}
+.bcard .art{height:66px}
+.bcard .no{font:900 italic 13px var(--f1font);letter-spacing:.18em;color:var(--gold2);text-transform:uppercase}
+.bcard .ti{font:900 italic 23px/1.05 var(--f1font);text-transform:uppercase;margin:2px 0 4px}
+.bcard .me{font-size:12.5px;color:var(--muted)}
+.bcard .go{position:absolute;right:14px;bottom:12px;color:var(--tiger2);font:700 11px var(--f1font);letter-spacing:.18em;text-transform:uppercase}
+.scrub .evt{position:absolute;top:12px;height:32px;width:2px;margin-left:-1px;background:#fff;opacity:.75;pointer-events:none}
+.scrub .evt span{position:absolute;left:4px;bottom:-14px;font:700 9.5px var(--f1font);letter-spacing:.08em;color:#fff;white-space:nowrap;text-transform:uppercase}
+.jump.ev i{background:#fff}
+#lights .scnl{font:700 13px var(--f1font);letter-spacing:.28em;color:var(--gold2);text-transform:uppercase;text-align:center}
+#lights .scnl b{display:block;font:900 italic 24px/1.1 var(--f1font);letter-spacing:.04em;color:#fff;margin-top:4px}
 </style>
 </head>
 <body>
@@ -595,6 +639,7 @@ kbd{font:700 11px var(--f1font);border:1px solid var(--line2);border-bottom-widt
       <div id="ls2"><b>2</b><span>Analyse</span></div>
       <div id="ls3"><b>3</b><span>Watch and debrief</span></div>
     </div>
+    <div class="bpick hidden lift" id="bpick"></div>
     <div class="sh lift"><span class="tag"><span>Recordings</span></span><span class="rule"></span><small>Drop each crew member's Neon export folder on their card</small></div>
     <div class="lgrid lift l2" id="slots"></div>
     <div class="lgo panel cut lift l3">
@@ -627,6 +672,7 @@ kbd{font:700 11px var(--f1font);border:1px solid var(--line2);border-bottom-widt
   <div class="sortiebg" aria-hidden="true"></div>
   <header class="topbar">
     <div class="tt"><b class="f1" id="sTitle">Sortie</b><span class="serif" id="sSub">814 NAS · Merlin Mk2</span></div>
+    <div class="scn hidden" id="scn" title="Worked out from the scene videos"><span class="scnart" id="scnArt" aria-hidden="true"></span><span><small>Scenario</small><b id="scnT">--</b></span></div>
     <div class="sp"></div>
     <button class="topbtn" data-go="load" title="Choose different recordings"><span>Load recordings</span></button>
     <select class="sel hidden" id="sortieSel" aria-label="Choose sortie"></select>
@@ -642,7 +688,7 @@ kbd{font:700 11px var(--f1font);border:1px solid var(--line2);border-bottom-widt
       <aside class="tower panel cut" id="tower">
         <div class="th"><b>Crew</b><small>Live</small></div>
         <div id="towerRows"></div>
-        <div class="tsec"><div class="tl">Shared vessel attention</div><div class="tbig mono" id="shared">--<small>%</small></div><div class="ts">Last 30 seconds</div></div>
+        <div class="tsec"><div class="tl" id="sharedL">Shared vessel attention</div><div class="tbig mono" id="shared">--<small>%</small></div><div class="ts">Last 30 seconds</div></div>
         <div class="tsec"><div class="tl">Crew focus</div><div class="tmid" id="same">--</div></div>
         <div class="tsec" style="border-bottom:0"><div class="tl">Sector</div><div class="tmid" id="sector">--</div><div class="sectorbar" id="sectorbar"></div></div>
       </aside>
@@ -652,7 +698,8 @@ kbd{font:700 11px var(--f1font);border:1px solid var(--line2);border-bottom-widt
           <div class="veil"></div>
           <div class="box">
             <div class="gantry"><div class="pod"><i></i><i></i></div><div class="pod"><i></i><i></i></div><div class="pod"><i></i><i></i></div><div class="pod"><i></i><i></i></div><div class="pod"><i></i><i></i></div></div>
-            <div class="msg" id="lightsMsg"></div>
+            <div class="scnl" id="lightsScn"></div>
+          <div class="msg" id="lightsMsg"></div>
             <div class="hint">Click to skip</div>
           </div>
         </div>
@@ -700,7 +747,7 @@ kbd{font:700 11px var(--f1font);border:1px solid var(--line2);border-bottom-widt
         <span class="tag"><span class="f1" style="font-size:14px">Telemetry</span></span>
         <span id="telKey" style="display:flex;gap:16px;flex-wrap:wrap"></span>
         <span style="flex:1"></span>
-        <span class="k" style="color:var(--muted)"><i style="background:#ffd23f;height:3px"></i>Both on vessel</span>
+        <span class="k" style="color:var(--muted)"><i style="background:#ffd23f;height:3px"></i><span id="bothKey">Both on vessel</span></span>
         <span class="k" style="color:var(--muted)">Last 60 s</span>
       </div>
       <canvas id="telem"></canvas>
@@ -713,12 +760,12 @@ kbd{font:700 11px var(--f1font);border:1px solid var(--line2);border-bottom-widt
       <div class="box panel cut">
         <h4>Reading the view</h4>
         <p>The bright dot is where the eyes point, 200 times a second, with a short trail behind it. A <b style="color:#fff">fixation</b> is a pause of the eyes on one spot: the ring grows the longer it lasts, takes the colour of the area underneath, and the white arc counts up to one second. Faint numbered rings and the dashed line between them are the last few fixations, the scan path.</p>
-        <div class="legend"><span><i style="background:var(--vessel)"></i>Vessel</span><span><i style="background:var(--outside)"></i>Outside</span><span><i style="background:var(--inside)"></i>Cockpit or cabin</span><span><i style="background:var(--none)"></i>Unclear</span></div>
+        <div class="legend"><span><i style="background:var(--vessel)"></i><span id="legT">Vessel</span></span><span><i style="background:var(--outside)"></i>Outside</span><span><i style="background:var(--inside)"></i>Cockpit or cabin</span><span><i style="background:var(--none)"></i>Unclear</span></div>
       </div>
       <div class="box panel cut">
         <h4>How it is worked out</h4>
-        <p>No hand-drawn areas. Every moment is labelled from the scene video itself: strongly red patches are the vessel; smooth sea or sky around the gaze point is outside; the rest is the cockpit or cabin. A check against clear-cut fixations agreed about 9 times in 10. Glare, windows and frames are the usual confusions, so treat labels as a guide.</p>
-        <p>Both videos run on the Neon glasses' own clocks. Red sectors on the timeline mark stretches when the vessel is in view; the hatched start is the pilot recording before the aircrewman's glasses started.</p>
+        <p id="howAreas">No hand-drawn areas. Every moment is labelled from the scene video itself: strongly red patches are the vessel; smooth sea or sky around the gaze point is outside; the rest is the cockpit or cabin. A check against clear-cut fixations agreed about 9 times in 10. Glare, windows and frames are the usual confusions, so treat labels as a guide.</p>
+        <p id="howSync">Both videos run on the Neon glasses' own clocks. Red sectors on the timeline mark stretches when the vessel is in view; the hatched start is the pilot recording before the aircrewman's glasses started.</p>
       </div>
     </div>
 
@@ -749,7 +796,43 @@ const $ = id => document.getElementById(id);
 let DATA = window.SORTIE_DATA || null;   // built locally by tools/build_sortie.py, or loaded on the Load page
 const AREA_C = {0:"#334055",1:"#ff4d3d",2:"#3cc8ff",3:"#a58bff"};
 const CREW_C = ["#ff7a1a","#e9eef5","#ffd23f","#46d18b"];
-const areaName = (p,a) => a===1?"Vessel":a===2?"Outside":a===3?((p&&p.inside)||"Inside"):"Unclear";
+const areaName = (p,a) => a===1?SC.tgt:a===2?"Outside":a===3?((p&&p.inside)||"Inside"):"Unclear";
+/* ---- scenarios. Area code 1 is the scenario's target. tools/build_sortie.py (or the
+   Load page) works out which scenario a sortie is from the scene videos: red vessel
+   in view = vessel transfer; rock and cliff in view = terrain insertion. */
+const SCEN={
+  vessel:{key:"vessel",title:"Vessel transfer",short:"Vessel",col:"#ff4d3d",tgt:"Vessel",tgtL:"vessel",on:"on the vessel",code:"V",sect:"Vessel",inView:"Vessel in view",
+    visThr:8,spot:"deck",shared:"Shared vessel attention",both:"Both on vessel",
+    how:"No hand-drawn areas. Every moment is labelled from the scene video itself: strongly red patches are the vessel; smooth sea or sky around the gaze point is outside; the rest is the cockpit or cabin. A check against clear-cut fixations agreed about 9 times in 10. Glare, windows and frames are the usual confusions, so treat labels as a guide.",
+    sectNote:"Red sectors on the timeline mark stretches when the vessel is in view"},
+  terrain:{key:"terrain",title:"Cliff and island insertion",short:"Terrain",col:"#a6e22e",tgt:"Terrain",tgtL:"terrain",on:"on the terrain",code:"T",sect:"Terrain",inView:"Close to terrain",
+    visThr:50,spot:"landing spot",shared:"Shared terrain attention",both:"Both on terrain",
+    how:"No hand-drawn areas. Every moment is labelled from the scene video itself: rough, rock-coloured patches (cliff, island, landing site) are terrain; sea, sky and white water are outside; the rest is the cockpit or cabin. A by-eye check of 148 fixations agreed 99% of the time for the pilot and 86% for the aircrewman, whose view is full of hands, kit, the hook and the winchman. Treat labels as a guide.",
+    sectNote:"Green sectors on the timeline mark stretches when land fills at least an eighth of the view"},
+  open:{key:"open",title:"Open water",short:"Open water",col:"#ff4d3d",tgt:"Target",tgtL:"target",on:"on the target",code:"S",sect:"Sector",inView:"Sector",
+    visThr:999,spot:"target",shared:"Shared attention",both:"Same area",
+    how:"No hand-drawn areas. Every moment is labelled from the scene video itself: smooth sea or sky around the gaze point is outside; the rest is the cockpit or cabin. No vessel or land was found in this sortie, so there is no target area.",
+    sectNote:"No target sectors were found"}
+};
+let SC=SCEN.vessel;
+const hexA=(h,a)=>h+Math.round(clampN(a,0,1)*255).toString(16).padStart(2,"0");
+function clampN(v,a,b){return Math.max(a,Math.min(b,v));}
+function setScenario(key,title){
+  SC=Object.assign({},SCEN[key]||SCEN.vessel); if(title) SC.title=title;
+  AREA_C[1]=SC.col; document.documentElement.style.setProperty("--vessel",SC.col);
+}
+// small animated picture of the scenario: Merlin in the hover, crewman on the wire, vessel or cliff below
+function scenarioArt(key){
+  const sea=`<g class="sa-sea"><path d="M-10 52 q6 -3 12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0"/><path d="M-10 57 q6 -3 12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0"/></g>`;
+  const below=key==="terrain"
+    ? `<path class="sa-tgt2" d="M50 60 L52 40 L58 34 L66 30 L74 31 L80 36 L84 46 L86 60Z"/><path class="sa-tgt" d="M56 37 L62 33 L70 32 L76 34 L72 37 L62 38Z"/><path class="sa-tgt2" d="M4 60 L8 50 L16 47 L22 52 L24 60Z"/>`
+    : key==="vessel" ? `<path class="sa-tgt" d="M28 47 L62 47 L58 53 L32 53Z"/><rect class="sa-tgt2" x="36" y="41" width="12" height="6"/><rect class="sa-tgt2" x="50" y="43" width="5" height="4"/>` : "";
+  const hx=key==="terrain"?14:22;
+  return `<svg viewBox="0 0 92 62" xmlns="http://www.w3.org/2000/svg">${sea}${below}
+    <g class="sa-heli" style="transform-origin:${hx+16}px 10px"><line class="sa-rotor" x1="${hx}" y1="4" x2="${hx+34}" y2="4"/><line class="boom" x1="${hx+24}" y1="10" x2="${hx+40}" y2="8"/>
+    <path class="body" d="M${hx+2} 12 q0 -6 9 -6 h12 q4 0 5 6 q0 4 -6 4 h-15 q-5 0 -5 -4z"/></g>
+    <g class="sa-wire" style="transform-origin:${hx+14}px 15px"><line x1="${hx+14}" y1="15" x2="${hx+14}" y2="${key==="terrain"?32:38}"/><circle cx="${hx+14}" cy="${key==="terrain"?34:40}" r="2.4"/></g></svg>`;
+}
 const SLASH_MASK = (()=>{
   const lens=(k,w)=>{const t=62+12*k,b=38+12*k,m=50+12*k;return `M${t} -10Q${m+2*w} 50 ${b} 110Q${m-2*w} 50 ${t} -10Z`;};
   const svg=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path d='${lens(-1,1.6)}'/><path d='${lens(0,2.4)}'/><path d='${lens(1,1.6)}'/></svg>`;
@@ -773,6 +856,7 @@ let current="fleet", busy=false;
 const setBodyFor=to=>{ document.body.classList.toggle("inner",to!=="home"&&to!=="fleet"); document.body.classList.toggle("fleet",to==="fleet"); };
 function go(to, instant=false){
   if(to==="sortie"&&!sortieList().length) to="load";
+  if(to==="sortie"&&current==="load"&&DATA&&DATA.local) WANT=0;
   if(busy||to===current) return;
   const from=$("page-"+current), dest=$("page-"+to);
   if(to==="sortie") prepareSortie();
@@ -822,18 +906,43 @@ const P={t:0,playing:false,rate:1,last:0,sound:null,lastSay:0,lastTel:0,started:
 const opt={path:true,fix:true,area:true,notes:true};
 const sortieList=()=> (DATA&&DATA.sorties)||[];
 
+let WANT=0;   // which sortie to open (index into the sortie list)
+const scenTitle=s=>s.title||(SCEN[s.scenario]||SCEN.vessel).title;
 function prepareSortie(){
   if(S) return;
   const list=sortieList();
-  S=list.length?list[0]:{id:1,name:"Sortie 1",parts:[],durS:0};
+  WANT=Math.max(0,Math.min(WANT,list.length-1));
+  S=list.length?list[WANT]:{id:1,name:"Sortie 1",parts:[],durS:0};
+  const sel=$("sortieSel");
   if(list.length>1){
-    const sel=$("sortieSel");sel.classList.remove("hidden");
-    sel.innerHTML=list.map((s,i)=>`<option value="${i}">${s.name}</option>`).join("");
-    sel.onchange=()=>{pauseAll();cancelLights();S=list[+sel.value];buildSortie();P.started=false;enterSortie();};
-  }
+    sel.classList.remove("hidden");
+    sel.innerHTML=list.map((s,i)=>`<option value="${i}">${esc(s.name)} · ${esc((SCEN[s.scenario]||SCEN.vessel).short)}</option>`).join("");
+    sel.value=String(WANT);
+    sel.onchange=()=>{pauseAll();cancelLights();audioClips().forEach(haltNote);live.forEach(p=>{ if(p.v){ p.v.removeAttribute("src"); p.v.load(); } });
+      WANT=+sel.value;S=list[WANT];buildSortie();P.started=false;enterSortie();window.scrollTo({top:0,behavior:"smooth"});};
+  } else sel.classList.add("hidden");
   buildSortie();
 }
+// built sorties (tools/build_sortie.py) as cards on the Load page
+function builtSorties(){ const b=window.SORTIE_DATA; return b&&b.sorties?b.sorties.filter(s=>s.parts.some(p=>p.ready)):[]; }
+function crewWindow(s){ const r=s.parts.filter(p=>p.ready); if(s.crewEndS!=null) return Math.max(0,s.crewEndS-s.crewStartS); if(!r.length) return 0;
+  const off=p=>p.offsetS||0; return Math.max(0,Math.min(...r.map(p=>off(p)+p.durS))-Math.max(...r.map(off))); }
+function renderBuiltPick(){
+  const box=$("bpick"); if(!box) return;
+  const list=builtSorties(), show=list.length&&SQ&&SQ.id==="814"&&!loadBusy;
+  box.classList.toggle("hidden",!show); if(!show){ box.innerHTML=""; return; }
+  const all=window.SORTIE_DATA.sorties;
+  box.innerHTML=`<div class="sh"><span class="tag"><span>Ready on this computer</span></span><span class="rule"></span><small>Built with tools/build_sortie.py · scenario worked out from the scene videos</small></div>
+    <div class="bgrid">${list.map(s=>{ const i=all.indexOf(s), r=s.parts.filter(p=>p.ready), d=new Date(Number(BigInt(s.startNs)/1000000n)), sc=SCEN[s.scenario]||SCEN.vessel;
+      return `<button class="bcard" data-i="${i}" style="--bc:${sc.col}" aria-label="Open ${esc(s.name)}: ${esc(scenTitle(s))}">
+        <span class="art" aria-hidden="true" style="--vessel:${sc.col}">${scenarioArt(s.scenario||"vessel")}</span>
+        <span><span class="no">${esc(s.name.replace(/(\d+)$/,m=>m.padStart(2,"0")))}</span><span class="ti" style="display:block">${esc(scenTitle(s))}</span>
+        <span class="me" style="display:block">${d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})} · ${d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})} · ${r.length>1?fmt(crewWindow(s))+" together":fmt(s.durS)+" long"}</span>
+        <span class="me" style="display:block">${r.map(p=>esc(p.label)).join(" + ")}</span></span><span class="go">Open</span></button>`; }).join("")}</div>`;
+  box.querySelectorAll(".bcard").forEach(b=>b.onclick=()=>{ if(loadBusy) return; resetViewer(); DATA=window.SORTIE_DATA; WANT=+b.dataset.i; updateHomeStatus(); go("sortie"); });
+}
 function buildSortie(){
+  setScenario(S.scenario||"vessel",S.title);
   parts=S.parts.slice();
   if(!parts.some(isPilot)) parts.unshift({role:"pilot",label:"Pilot",where:"Cockpit",inside:"Cockpit",ready:false,folder:"Pilot_Sortie_"+(S.id||1)});
   parts.forEach(decodePart);
@@ -843,12 +952,18 @@ function buildSortie(){
   const d=live.length?new Date(Number(BigInt(S.startNs)/1000000n)):null;
   $("sTitle").textContent=(S.name||"Sortie").replace(/(\d+)$/,m=>m.padStart(2,"0"));
   $("sSub").textContent=`${SQ.id} NAS · Merlin ${SQ.mark}`+(d?" · "+d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}):"");
+  const scn=$("scn"); scn.classList.toggle("hidden",!live.length); scn.style.animation="none"; void scn.offsetWidth; scn.style.animation="";
+  $("scnT").textContent=SC.title; $("scnArt").innerHTML=scenarioArt(SC.key);
+  scn.title=S.scenarioAuto===false?"Scenario set in sorties.json":"Scenario worked out from the scene videos";
+  $("sharedL").textContent=SC.shared; $("bothKey").textContent=SC.both; $("legT").textContent=SC.tgt;
+  $("howAreas").textContent=SC.how;
+  $("howSync").textContent=`Both videos run on the Neon glasses' own clocks, matched to the millisecond from each recording's start time, so recordings of different lengths line up. ${SC.sectNote}; the hatched start is the stretch before the second set of glasses started.`;
   $("crewNote").textContent= live.length>=2 ? "Both views on one clock" : (live.length? "Second view to come":"No recordings yet");
   $("telKey").innerHTML=live.map(p=>`<span class="k"><i style="background:${p.col}"></i>${esc(p.label)}</span>`).join("");
   P.dur=S.durS||0; P.crewStart=S.crewStartS||0; P.t=P.crewStart;
   buildStage(); buildTower(); buildRadio(); buildTransport(); buildAudioLane(); sizeTelem();
   render(true);
-  $("caveatTxt").textContent=CAVEAT;
+  $("caveatTxt").textContent=caveat();
   renderDebrief();
 }
 
@@ -926,11 +1041,14 @@ function buildTransport(){
   $("tDur").textContent=fmt(P.dur);
   S._chap=sectors();
   $("pre").style.width=(P.dur?P.crewStart/P.dur*100:0)+"%";
-  $("chaps").innerHTML=S._chap.map((c,i)=>`<div class="chap" style="left:${c[0]/P.dur*100}%;width:${(c[1]-c[0])/P.dur*100}%"><span>V${i+1}</span></div>`).join("");
+  const evs=(S.events||[]).filter(e=>e[0]>=0&&e[0]<=P.dur);
+  $("chaps").innerHTML=S._chap.map((c,i)=>`<div class="chap" style="left:${c[0]/P.dur*100}%;width:${(c[1]-c[0])/P.dur*100}%"><span>${SC.code}${i+1}</span></div>`).join("")
+    +evs.map(e=>`<div class="evt" style="left:${e[0]/P.dur*100}%"><span>${esc(e[1])}</span></div>`).join("");
   $("sectorbar").innerHTML=S._chap.map(()=>"<i></i>").join("");
   const crewBtn=live.length>=2&&P.crewStart>1?`<button class="jump cj" data-t="${P.crewStart}"><i></i>Crew start · ${fmt(P.crewStart)}</button>`:"";
   $("jumps").innerHTML=`<button class="jump cj" data-t="0"><i></i>Start · 00:00</button>`+crewBtn+
-    S._chap.map((c,i)=>`<button class="jump" data-t="${Math.max(0,c[0]-3)}" title="Vessel in view ${fmt(c[0])} to ${fmt(c[1])}"><i></i>V${i+1} · ${fmt(c[0])}</button>`).join("");
+    S._chap.map((c,i)=>`<button class="jump" data-t="${Math.max(0,c[0]-3)}" title="${SC.inView} ${fmt(c[0])} to ${fmt(c[1])}"><i></i>${SC.code}${i+1} · ${fmt(c[0])}</button>`).join("")+
+    evs.map(e=>`<button class="jump ev" data-t="${Math.max(0,e[0]-3)}" title="Event marked in the recording"><i></i>${esc(e[1])} · ${fmt(e[0])}</button>`).join("");
   $("jumps").querySelectorAll(".jump").forEach(b=>b.onclick=()=>{cancelLights();seekTo(+b.dataset.t);if(!P.playing)play();});
   const ss=$("soundSeg");
   ss.innerHTML=`<button data-s="" class="on"><span>Off</span></button>`+live.map((p,i)=>`<button data-s="${i}"><span>${esc(p.code)}</span></button>`).join("");
@@ -980,6 +1098,7 @@ function startLights(){
   cancelLights();
   const L=$("lights"), pods=[...document.querySelectorAll("#lights .pod")];
   $("lightsMsg").textContent=""; L.classList.add("show");
+  $("lightsScn").innerHTML=S?`${esc((S.name||"Sortie").replace(/(\d+)$/,m=>m.padStart(2,"0")))}<b>${esc(SC.title)}</b>`:"";
   pods.forEach((pod,i)=>lightsTimers.push(setTimeout(()=>pod.querySelectorAll("i").forEach(x=>x.classList.add("lit")),450+i*620)));
   const out=450+4*620+700+Math.random()*900;
   lightsTimers.push(setTimeout(()=>{
@@ -1174,7 +1293,7 @@ function drawTelem(){
   const hy=y, hh=bot-y;
   c.font=`700 ${10.5*d}px "Titillium Web",sans-serif`; c.textBaseline="top";
   for(let s=0;s<=span;s+=10){ const x=X(t0+s); c.fillStyle="rgba(255,255,255,.06)"; c.fillRect(x,top,1,bot-top); c.fillStyle="#56647d"; c.textAlign="center"; c.fillText(s===span?"NOW":"-"+(span-s)+"S",x,bot+6*d); }
-  (S._chap||[]).forEach(ch=>{ const a=Math.max(ch[0],t0), b=Math.min(ch[1],t1); if(b>a){ c.fillStyle="rgba(255,77,61,.07)"; c.fillRect(X(a),top,X(b)-X(a),bot-top);} });
+  (S._chap||[]).forEach(ch=>{ const a=Math.max(ch[0],t0), b=Math.min(ch[1],t1); if(b>a){ c.fillStyle=hexA(SC.col,.07); c.fillRect(X(a),top,X(b)-X(a),bot-top);} });
   const lab=(txt,yy,col)=>{c.fillStyle=col||"#95a3ba";c.textAlign="left";c.textBaseline="middle";c.font=`700 ${11*d}px "Titillium Web",sans-serif`;c.fillText(txt,14*d,yy);};
   const px=(R-L)/span;
   lanes.forEach(l=>{
@@ -1222,7 +1341,7 @@ function drawTelem(){
 function buildRadio(){
   const ex=$("radio"); ex.innerHTML="";
   const crew=document.createElement("div"); crew.className="crew"; crew.id="crewBox";
-  crew.innerHTML=`<span class="tag navy"><span>Crew</span></span><div><div class="t" id="crewT">Crew comparison</div><div class="s" id="crewS"></div></div><div class="big mono" id="crewBig"><small>Joint on vessel</small>--</div>`;
+  crew.innerHTML=`<span class="tag navy"><span>Crew</span></span><div><div class="t" id="crewT">Crew comparison</div><div class="s" id="crewS"></div></div><div class="big mono" id="crewBig"><small>Joint on ${esc(SC.tgtL)}</small>--</div>`;
   ex.appendChild(crew);
   parts.forEach(p=>{
     const x=document.createElement("div"); x.className="rc panel cut"; p.x=x;
@@ -1238,7 +1357,7 @@ function buildRadio(){
           <div class="tile"><b class="m4">--</b><span>Head</span></div>
         </div>
         <div class="share"><div class="bar"><div class="b1" style="background:var(--vessel);width:0"></div><div class="b2" style="background:var(--outside);width:0"></div><div class="b3" style="background:var(--inside);width:0"></div></div>
-          <div class="lg"><span><i style="background:var(--vessel)"></i><span class="p1">0%</span> Vessel</span><span><i style="background:var(--outside)"></i><span class="p2">0%</span> Outside</span><span><i style="background:var(--inside)"></i><span class="p3">0%</span> ${esc(p.inside||"Inside")}</span><span style="margin-left:auto">Last 10 s</span></div></div>`
+          <div class="lg"><span><i style="background:var(--vessel)"></i><span class="p1">0%</span> ${esc(SC.tgt)}</span><span><i style="background:var(--outside)"></i><span class="p2">0%</span> Outside</span><span><i style="background:var(--inside)"></i><span class="p3">0%</span> ${esc(p.inside||"Inside")}</span><span style="margin-left:auto">Last 10 s</span></div></div>`
         :`<div class="head"><i></i>Data to come</div><p class="say">When this recording is added, this panel explains what they are looking at, moment by moment.</p>`}</div>`;
     ex.appendChild(x);
   });
@@ -1256,27 +1375,39 @@ function stats(p,ms){
   r.vis=0; if(p.visA){const i1=Math.floor(ms*p.aoiHz/1000);let m=0;for(let i=Math.max(0,i1-p.aoiHz);i<=i1&&i<p.visA.length;i++)m=Math.max(m,p.visA[i]);r.vis=m;}
   return r;
 }
+// what the analyst says for each scenario and seat
+const SAY={
+  vessel:{
+    lock:(pilot,d)=>pilot?`Holding the vessel in a ${d} look: tracking the deck for position, height and closure.`
+      :`Holding the vessel in a ${d} look. Long, steady fixations like this usually mean a target is being tracked closely: the deck, the transfer point or the person on the wire.`,
+    near:(pilot,area,inside)=>area===2
+      ? (pilot?`The vessel is in view but the eyes are on the sea and horizon around it: the outside references for height and drift.`:`The vessel is in shot, but the eyes are on the sea or sky around it. That fits watching the wider picture (the wire, the swell, the height) rather than the deck itself.`)
+      : (pilot?`The vessel is in view but attention is head-in on the ${inside}: a crosscheck of the instruments.`:`The vessel is in shot, but attention is inside the ${inside}: most likely the winch, kit or a crew member.`)},
+  terrain:{
+    lock:(pilot,d)=>pilot?`Holding the land in a ${d} look: the cliff and island as hover references for height, drift and closure.`
+      :`Holding the land in a ${d} look: the landing spot, the cliff edge or the winchman against the rock. Steady looks like this fit tracking the insertion point.`,
+    near:(pilot,area,inside)=>area===2
+      ? (pilot?`Land is close in view but the eyes are on the sea and sky beside it: wider references for height and drift, or clearing the rotor from the cliff.`:`Land is close in shot, but the eyes are on the sea or sky. That fits watching the wire, the winchman's swing or the gap below rather than the rock itself.`)
+      : (pilot?`Land is close in view but attention is head-in on the ${inside}: a crosscheck of height, power or the hover display.`:`Land is close in shot, but attention is inside the ${inside}: most likely the winch, kit or a crew member.`)},
+};
+SAY.open=SAY.vessel;
 function describe(p,r){
-  const pilot=isPilot(p), inside=((p.inside)||"inside").toLowerCase();
+  const pilot=isPilot(p), inside=((p.inside)||"inside").toLowerCase(), say_=SAY[SC.key]||SAY.vessel;
   if(r.blink) return {head:"Blink",say:"Eyes closed for a moment. Blink rate tends to drop when someone is concentrating hard on something visual."};
   if(!r.gaze) return {head:"No gaze signal",say:"The glasses are not giving a reliable gaze point here, for example during a big head movement or strong glare."};
   const fx=r.fx, dur=fx.on?fx.f[1]:0;
-  const head=fx.on?({1:"On the vessel",2:pilot?"Eyes out":"Looking outside",3:pilot?"Head in":"In the cabin",0:"Fixating"}[r.area]):"Eyes moving";
+  const head=fx.on?({1:"On the "+SC.tgtL,2:pilot?"Eyes out":"Looking outside",3:pilot?"Head in":"In the cabin",0:"Fixating"}[r.area]):"Eyes moving";
   let say;
-  if(fx.on&&r.area===1&&dur>=500) say=pilot
-      ?`Holding the vessel in a ${fmtSec(dur)} look: tracking the deck for position, height and closure.`
-      :`Holding the vessel in a ${fmtSec(dur)} look. Long, steady fixations like this usually mean a target is being tracked closely: the deck, the transfer point or the person on the wire.`;
-  else if(r.vis>=8&&r.area!==1&&r.share[1]<0.15) say= r.area===2
-      ? (pilot?`The vessel is in view but the eyes are on the sea and horizon around it: the outside references for height and drift.`:`The vessel is in shot, but the eyes are on the sea or sky around it. That fits watching the wider picture (the wire, the swell, the height) rather than the deck itself.`)
-      : (pilot?`The vessel is in view but attention is head-in on the ${inside}: a crosscheck of the instruments.`:`The vessel is in shot, but attention is inside the ${inside}: most likely the winch, kit or a crew member.`);
+  if(fx.on&&r.area===1&&dur>=500) say=say_.lock(pilot,fmtSec(dur));
+  else if(r.vis>=SC.visThr&&r.area!==1&&r.share[1]<0.15) say=say_.near(pilot,r.area,inside);
   else if(r.rate>=3&&r.meanDur<260) say=`Rapid scanning: ${r.rate.toFixed(1)} fixations a second, most of them short. That pattern fits searching or crosschecking several things rather than tracking one.`;
   else if(r.head>=70) say=`Big head movement (${Math.round(r.head)} degrees a second). Attention is being moved by turning the head${pilot?", typical of clearing the sides and looking down through the chin window.":", typical of looking between the door, the wire and the cabin."}`;
   else if(fx.on&&r.area===3&&dur>=600) say=pilot?`A sustained ${fmtSec(dur)} look head-in at the ${inside}: reading the displays.`:`A sustained ${fmtSec(dur)} look inside the ${inside}: probably a task in hand, such as equipment, a harness or another crew member.`;
   else if(fx.on&&r.area===2&&dur>=500) say=pilot?`A steady ${fmtSec(dur)} look outside: holding the visual references.`:`A steady ${fmtSec(dur)} look outside: following something on the sea, the wire or the horizon.`;
-  else if(r.share[1]>=0.5) say=`Most of the last 10 s on the vessel (${pct(r.share[1])}). Attention is anchored on the target.`;
+  else if(r.share[1]>=0.5) say=`Most of the last 10 s ${SC.on} (${pct(r.share[1])}). Attention is anchored on the target.`;
   else if(r.share[3]>=0.7) say=pilot?`Mostly head-in over the last 10 s (${pct(r.share[3])}): instruments and cockpit tasks.`:`Mostly inside the ${inside} over the last 10 s (${pct(r.share[3])}): cabin work rather than the view outside.`;
   else if(r.share[2]>=0.6) say=pilot?`Mostly eyes-out over the last 10 s (${pct(r.share[2])}): flying on the outside picture.`:`Mostly outside over the last 10 s (${pct(r.share[2])}): watching the sea, sky or wire.`;
-  else say=`Attention is split: ${pct(r.share[1])} vessel, ${pct(r.share[2])} outside and ${pct(r.share[3])} ${inside} over the last 10 s.`;
+  else say=`Attention is split: ${pct(r.share[1])} ${SC.tgtL}, ${pct(r.share[2])} outside and ${pct(r.share[3])} ${inside} over the last 10 s.`;
   return {head,say};
 }
 function explainAll(){
@@ -1322,17 +1453,18 @@ function jointShare(a,b,span){
 function crewLine(){
   if(!$("crewBox")) return;
   const rd=live.filter(p=>inRange(p,P.t)&&p._r);
-  const setBig=v=>{$("crewBig").innerHTML=`<small>Joint on vessel</small>${v}`;};
+  const setBig=v=>{$("crewBig").innerHTML=`<small>Joint on ${esc(SC.tgtL)}</small>${v}`;};
   $("same").style.color="";
   if(live.length<2){ $("crewT").textContent="Crew comparison"; $("crewS").textContent="Appears when the second recording is added."; setBig("--"); $("shared").innerHTML="--<small>%</small>"; $("same").textContent="--"; return; }
   if(rd.length<2){ $("crewT").textContent="One view only"; $("crewS").textContent=P.t<P.crewStart?"The aircrewman's glasses start at "+fmt(P.crewStart)+". Until then only the pilot is recording.":"Only one set of glasses is recording at this moment."; setBig("--"); $("shared").innerHTML="--<small>%</small>"; $("same").textContent="Single view"; return; }
   const pl=rd.find(isPilot)||rd[0], ot=rd.find(p=>p!==pl), ra=pl._r.area, rb=ot._r.area;
-  const nm=(p,a)=>a===1?"on the vessel":a===2?"outside":a===3?"in the "+((p.inside)||"aircraft").toLowerCase():"unclear";
+  const nm=(p,a)=>a===1?SC.on:a===2?"outside":a===3?"in the "+((p.inside)||"aircraft").toLowerCase():"unclear";
+  const ter=SC.key==="terrain";
   let t,s;
-  if(ra===1&&rb===1){t="Both on the vessel";s="The whole crew is anchored on the target at the same moment.";}
-  else if(ra===2&&rb===1){t="Pilot eyes out · aircrewman on the vessel";s="Divided attention: the pilot holds the outside picture while the aircrewman works the deck. Often exactly right during a transfer.";}
-  else if(ra===3&&rb===1){t="Pilot head in · aircrewman on the vessel";s="The pilot is crosschecking inside while the aircrewman watches the deck.";}
-  else if(ra===1&&rb!==1){t="Pilot on the vessel · aircrewman "+nm(ot,rb);s="The pilot is tracking the target while the aircrewman's attention is elsewhere.";}
+  if(ra===1&&rb===1){t="Both "+SC.on;s=ter?"Pilot and aircrewman are on the land at the same moment: the same cliff, island or landing spot.":"The whole crew is anchored on the target at the same moment.";}
+  else if(ra===2&&rb===1){t="Pilot eyes out · aircrewman "+SC.on;s=ter?"Divided by design: the pilot holds the wider hover picture while the aircrewman watches the landing spot and the wire, and talks the pilot on.":"Divided attention: the pilot holds the outside picture while the aircrewman works the deck. Often exactly right during a transfer.";}
+  else if(ra===3&&rb===1){t="Pilot head in · aircrewman "+SC.on;s=ter?"The pilot is crosschecking inside while the aircrewman watches the ground below.":"The pilot is crosschecking inside while the aircrewman watches the deck.";}
+  else if(ra===1&&rb!==1){t="Pilot "+SC.on+" · aircrewman "+nm(ot,rb);s=ter?"The pilot is using the land as a hover reference while the aircrewman's attention is elsewhere.":"The pilot is tracking the target while the aircrewman's attention is elsewhere.";}
   else if(ra===rb&&ra){t="Both "+(ra===2?"looking outside":"inside the aircraft");s="Same kind of view for both at this moment.";}
   else {t=`${pl.label} ${nm(pl,ra)} · ${ot.label} ${nm(ot,rb)}`;s="Attention is divided across the crew.";}
   $("crewT").textContent=t; $("crewS").textContent=s;
@@ -1345,7 +1477,7 @@ function sectorLine(){
   if(!live.length){ $("sector").textContent="--"; $("sectorbar").innerHTML=""; return; }
   const ch=S._chap||[]; let cur=-1, done=0;
   ch.forEach((c,i)=>{ if(P.t>=c[0]&&P.t<=c[1]) cur=i; if(P.t>c[1]) done=i+1; });
-  $("sector").textContent= cur>=0 ? `Vessel ${cur+1} of ${ch.length}` : (P.t<P.crewStart&&live.length>=2?"Pilot only":(done<ch.length?"Transit":"After last vessel"));
+  $("sector").textContent= cur>=0 ? `${SC.sect} ${cur+1} of ${ch.length}` : (P.t<P.crewStart&&live.length>=2?"Pilot only":(done<ch.length?"Transit":(ch.length?"After last "+SC.sect.toLowerCase():"No sectors")));
   [...$("sectorbar").children].forEach((e,i)=>{e.className=i===cur?"now":i<done?"done":"";});
 }
 
@@ -1407,9 +1539,56 @@ const REFS={
   landman:{t:"Landman, A., Groen, E. L., van Paassen, M. M., Bronkhorst, A. W., & Mulder, M. (2017). The influence of surprise on upset recovery performance in airline pilots. The International Journal of Aerospace Psychology, 27(1-2), 2-14.",u:"https://publications.tno.nl/publication/34625732/BZHKWE/landman-2017-influence.pdf"},
   greiwe:{t:"Greiwe & Friedrich (2024). Eye tracking of helicopter pilots in real and simulated take-off and landing. Aerospace, 11(6), 429.",u:"https://www.mdpi.com/2226-4310/11/6/429"},
   hamlet:{t:"Hamlet, O. E. D., Irwin, A., Flin, R., & Sedlar, N. (2023). The development of the helicopter non-technical skills (HeliNOTS) behavioural marker systems. Ergonomics, 66(12), 2232-2241.",u:"https://doi.org/10.1080/00140139.2023.2194591"},
+  king:{t:"King, M., Lenser, S., Palmer, B., Rogers, D., & Carnahan, H. (2021). Scanning analysis of novice and experienced hoist operators: Simulation using a virtual reality hoist training system. Interservice/Industry Training, Simulation, and Education Conference (I/ITSEC), Paper 21173.",u:"https://s3.amazonaws.com/amz.xcdsystem.com/44ECEE4F-033C-295C-BAE73278B7F9CA1D_abstract_File15115/PaperUpload_21173_0826061001.pdf"},
+  foyle:{t:"Foyle, D. C., Kaiser, M. K., & Johnson, W. W. (1992). Visual cues in low-level flight: Implications for pilotage, training, simulation, and enhanced/synthetic vision systems. American Helicopter Society 48th Annual Forum, 1, 253-260.",u:"https://human-factors.arc.nasa.gov/groups/HCSL/publications/Foyle_AHS92.pdf"},
+  atsbWinch:{t:"Australian Transport Safety Bureau. Helicopter winching incident involving Eurocopter AS365, VH-WPX, near Swanbourne, Western Australia, on 29 September 2020 (Investigation AO-2020-053).",u:"https://atsb.gov.au/sites/default/files/media/5780200/ao-2020-053-final.pdf"},
+  atsbCliff:{t:"Australian Transport Safety Bureau. Loss of control and near collision with terrain, Leonardo AW139, VH-TJH, near Katoomba, New South Wales, on 26 March 2021 (Investigation AO-2021-018).",u:"https://atsb.gov.au/sites/default/files/2023-07/AO-2021-018%20FINAL_1.pdf"},
 };
 const P100=v=>Math.round((v||0)*100)+"%";
 function buildTips(d){
+  if(SC.key==="terrain") return buildTerrainTips(d);
+  return buildVesselTips(d);
+}
+function buildTerrainTips(d){
+  const tips=[]; if(!d) return tips;
+  const pl=d.crew.find(c=>isPilot(c.p)), ac=d.crew.find(c=>!isPilot(c.p));
+  if(d.both&&d.jointSect!==null){
+    const hi=d.jointSect>=0.3;
+    tips.push({title:hi?"Both on the rock together":"Split between hover and ground",
+      data:`Both crew were on the terrain at the same moment for ${P100(d.jointSect)} of close-to-terrain time, and looking at the same kind of thing (terrain, outside or inside) ${P100(d.joint.aligned)} of the crew window.`,
+      research:`Over a winch point the pilot often cannot see the person on the wire and relies on the aircrewman's calls; an incident review found that an unexpected call, heard against an expected sequence, led the pilot to move off with a crewman still attached [atsbWinch]. Hoist operators con the aircraft onto the target by voice [king]. Shared gaze is not automatically better: in airline crews joint attention did not track performance [gontar], and monitoring works when each person knows what the other is watching and why [cap737].`,
+      tryit: hi?"Check the moments when both were on the rock: who was holding the hover references then? Brief one person on the landing spot and one on the wider picture, and a call for when that changes.":"This split fits the job. In the debrief, play the audio with the replay and check that the aircrewman's patter matched what they were looking at, and that the pilot's outside references held while the patter ran.",
+      conf:"Incident reviews and simulator work; no direct eye-tracking study of cliff winching found"});
+  }
+  if(pl){
+    const anchored=pl.sectVessel>=0.45, headIn=!anchored&&pl.sectInside>=pl.sectOutside;
+    tips.push({title:anchored?"Pilot flying off the rock":headIn?"Pilot splitting rock and instruments":"Pilot holding wider references",
+      data:`Close to terrain, the pilot looked at the land ${P100(pl.sectVessel)} of the time, outside ${P100(pl.sectOutside)} and inside the ${pl.inside.toLowerCase()} ${P100(pl.sectInside)}. Across the crew window the pilot was eyes-out ${P100(pl.eyesOut)} of the time.`,
+      research:`Pilots tend to latch on to the most salient outside cue, even when it is not the most reliable; in a hover task, holding a ground point at a fixed place in the windscreen led to wrong height corrections [foyle]. In a night cliff winch, misidentified hover references and a higher-than-normal workload were linked to a temporary loss of control [atsbCliff]. Expert helicopter pilots change where they look with the phase of flight [robinski].`,
+      tryit: anchored?"Before the serial, picture the hover reference set: one near feature on the cliff, one far feature for drift, and the cross-check. Afterwards, compare that picture with where the gaze actually sat.":headIn?"Replay the head-in moments in the longest terrain sector with the pilot: which display, why then, and who was holding the outside picture.":"Ask the pilot which features of the cliff and island they used as references and write them down, so they can be briefed to less experienced crews for this site.",
+      conf:"Moderate evidence; small helicopter samples and incident reports"});
+  }
+  if(ac){
+    const locks=ac.lock>=3||ac.longPct>=0.12;
+    tips.push({title:locks?"Long looks at the landing spot":"Short, frequent looks",
+      data: locks?`The aircrewman's longest continuous look at the terrain was ${ac.lock.toFixed(1)} s, and ${P100(ac.longPct)} of fixations lasted a second or more. Area switches: ${ac.switchMin.toFixed(1)} a minute.`:`The aircrewman made ${ac.fixRate.toFixed(1)} fixations a second with an average look of ${Math.round(ac.meanFix)} ms, switching between areas ${ac.switchMin.toFixed(1)} times a minute.`,
+      research:`In a hoist simulator, experienced operators scanned more than twice the area that novices did, left fewer areas unscanned, and looked fore and aft of the load as well as at it [king]. Pressure can narrow attention: pilots who saw an emergency as a threat controlled their gaze less efficiently [vine], and anxiety made scanning more random [allsop].`,
+      tryit: locks?"Build a short safety scan into the winch routine (winchman, wire, landing spot, cliff and rotor clearance, swell) and rehearse it with imagery so it holds when the winchman is close to the rock.":"Compare this with an experienced aircrewman on the same serial, using the same jump points, to see whether the pattern is task-driven or personal.",
+      conf:"Simulator study (head direction, not eye tracking) plus aviation stress research"});
+  }
+  tips.push({title:"Ask before you show",
+    data:`${pl?`Pilot eyes-out ${P100(pl.eyesOut)}`:""}${pl&&ac?", ":""}${ac?`aircrewman on the terrain ${P100(ac.sectVessel)} of close-to-terrain time`:""}.`,
+    research:`Helicopter pilots misjudged their own inside and outside split by about 17%, and those whose estimates were more accurate performed better [robinski].`,
+    tryit:"Before the debrief, ask each crew member to estimate these numbers. Then show the dials and talk about the gap, not the score.",
+    conf:"Single helicopter study, but directly relevant"});
+  tips.push({title:"Use the simulator for the unexpected",
+    data:"This sortie captured a planned insertion in daylight. A slip on the rock, a lost hover reference or a call out of sequence cannot be practised live.",
+    research:`Surprise roughly doubled response times and broke well-practised procedures in a simulator study [landman]. Cliff winching incidents involved reduced visual cues and calls that did not match expectations [atsbCliff] [atsbWinch]. In a small helicopter study, pilots used similar gaze in the simulator and in flight [greiwe].`,
+    tryit:"Fly the same insertion in the simulator, add one unannounced event (a reference lost in cloud, or a call out of sequence), and compare the crew's gaze with this sortie.",
+    conf:"Moderate evidence; simulator transfer still being tested"});
+  return tips;
+}
+function buildVesselTips(d){
   const tips=[]; if(!d) return tips;
   const pl=d.crew.find(c=>isPilot(c.p)), ac=d.crew.find(c=>!isPilot(c.p));
   if(d.both&&d.jointSect!==null){
@@ -1454,7 +1633,9 @@ function numberRefs(tips){
   tips.forEach(t=>{ t.researchN=sub(t.research); });
   return order.map((k,i)=>({n:i+1,...REFS[k]}));
 }
-const CAVEAT="These notes come from one sortie with two crew members. Areas are labelled automatically from the scene video (about 9 in 10 agreement on a check sample); gaze shows where the eyes pointed, not what was understood, and peripheral vision is not captured. Most of the research comes from fixed-wing or simulator studies with small samples. Treat each note as a prompt for discussion with the crew and instructors, not as an assessment or a standard.";
+const CAVEAT_V="These notes come from one sortie with two crew members. Areas are labelled automatically from the scene video (about 9 in 10 agreement on a check sample); gaze shows where the eyes pointed, not what was understood, and peripheral vision is not captured. Most of the research comes from fixed-wing or simulator studies with small samples. Treat each note as a prompt for discussion with the crew and instructors, not as an assessment or a standard.";
+const CAVEAT_T="These notes come from one sortie with two crew members. Areas are labelled automatically from the scene video: a by-eye check agreed 99% of the time for the pilot but 86% for the aircrewman, whose view is full of hands, kit, the hook and the winchman (these can be mislabelled as terrain or inside). Gaze shows where the eyes pointed, not what was understood, and peripheral vision is not captured. No published eye-tracking study of cliff winching was found, so the research comes from hover-cue work, a hoist simulator and incident reviews. Treat each note as a prompt for discussion with the crew and instructors, not as an assessment or a standard.";
+const caveat=()=>SC.key==="terrain"?CAVEAT_T:CAVEAT_V;
 
 /* ---------------------------------------------------------------- debrief: cockpit board (canvas) */
 const BW=1920, BH=1080, F="'Titillium Web', 'Arial Narrow', sans-serif";
@@ -1482,18 +1663,23 @@ function shiftLights(c,x,y,w,f){
   for(let i=0;i<n;i++){ const col=i<5?"#2ee36b":i<10?"#ff2a1f":"#a24bff", on=i<lit;
     c.save(); if(on){c.shadowColor=col;c.shadowBlur=16;} c.fillStyle=on?col:"#151c2a"; c.beginPath(); c.arc(x+d/2+i*(d+gap),y,d/2,0,Math.PI*2); c.fill(); c.restore(); }
 }
-function areaBar(c,x,y,w,h,sh,inside){
-  const parts=[[sh.vessel,"#ff4d3d"],[sh.outside,"#3cc8ff"],[sh.inside,"#a58bff"]]; let xx=x;
+function areaBar(c,x,y,w,h,sh,inside,f){
+  f=f==null?1:f;
+  const parts=[[sh.vessel,SC.col],[sh.outside,"#3cc8ff"],[sh.inside,"#a58bff"]]; let xx=x;
   c.fillStyle="#111b2e"; c.fillRect(x,y,w,h);
-  parts.forEach(([v,col])=>{ c.fillStyle=col; c.fillRect(xx,y,w*v,h); xx+=w*v; });
-  const lab=[["VESSEL "+P100(sh.vessel),"#ff8a80"],["OUTSIDE "+P100(sh.outside),"#8fdcff"],[inside.toUpperCase()+" "+P100(sh.inside),"#cbbcff"]];
+  parts.forEach(([v,col])=>{ c.fillStyle=col; c.fillRect(xx,y,w*v*f,h); xx+=w*v*f; });
+  const lab=[[SC.tgt.toUpperCase()+" "+P100(sh.vessel),SC.col],["OUTSIDE "+P100(sh.outside),"#8fdcff"],[inside.toUpperCase()+" "+P100(sh.inside),"#cbbcff"]];
   let lx=x; lab.forEach(([t,col])=>{ ctxText(c,t,lx,y+h+22,fnt(700,15),col); c.font=fnt(700,15); lx+=c.measureText(t).width+22; });
 }
 function sectorColour(v,arr){ const best=Math.max(...arr), sorted=arr.slice().sort((a,b)=>a-b), med=sorted[Math.floor((sorted.length-1)/2)]; return v>=best-1e-9?"#a24bff":v>=med?"#2ee36b":"#ffd23f"; }
 
-async function drawBoard(cv,d){
-  try{ await document.fonts.load(fnt(900,40,true)); await document.fonts.load(fnt(700,16)); }catch(_){}
-  cv.width=BW; cv.height=BH; const c=cv.getContext("2d");
+let fontsP=null;
+const fontsReady=()=>fontsP||(fontsP=(async()=>{ try{ await document.fonts.load(fnt(900,40,true)); await document.fonts.load(fnt(700,16)); }catch(_){} })());
+async function drawBoard(cv,d,f=1){ await fontsReady(); paintBoard(cv,d,f); }
+// f runs 0 to 1 while the board animates in: dials sweep, lights fill, bars and the trace draw across
+function paintBoard(cv,d,f=1){
+  const e=1-Math.pow(1-clampN(f,0,1),3);
+  if(cv.width!==BW) cv.width=BW; if(cv.height!==BH) cv.height=BH; const c=cv.getContext("2d");
   // background
   const bg=c.createLinearGradient(0,0,0,BH); bg.addColorStop(0,"#071022"); bg.addColorStop(1,"#03060d"); c.fillStyle=bg; c.fillRect(0,0,BW,BH);
   c.save(); c.globalAlpha=.05; c.strokeStyle="#fff"; c.lineWidth=1; for(let i=-BH;i<BW;i+=9){ c.beginPath(); c.moveTo(i,0); c.lineTo(i+BH,BH); c.stroke(); } c.restore();
@@ -1504,6 +1690,7 @@ async function drawBoard(cv,d){
   const crest=document.getElementById("crest"); let hx=40;
   if(location.protocol.startsWith("http")&&crest&&crest.complete&&crest.naturalWidth&&!crest.src.startsWith("data:")){ const h=84, w=h*crest.naturalWidth/crest.naturalHeight; c.drawImage(crest,30,10,w,h); hx=30+w+22; }
   ctxText(c,(S.name||"Sortie").replace(/(\d+)$/,m=>m.padStart(2,"0")).toUpperCase()+"  DEBRIEF",hx,58,fnt(900,46,true),"#fff");
+  { c.font=fnt(900,46,true); const w=c.measureText((S.name||"Sortie").toUpperCase()+"  DEBRIEF").width; skewTag(c,hx+w+34,26,c.measureText(SC.title.toUpperCase()).width*0.5+40,36,SC.col,SC.title.toUpperCase(),"#07101f",fnt(900,20,true)); }
   ctxText(c,`${SQ.full.toUpperCase()} · MERLIN ${SQ.mark.toUpperCase()} · ${d.date.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}).toUpperCase()}`,hx,88,fnt(700,17),"#ead08a");
   ctxText(c,"CREW WINDOW",BW-40,40,fnt(700,14),"#56647d","right");
   ctxText(c,`${d.clock(d.w0)} TO ${d.clock(d.w1)}  ·  ${fmt(d.w1-d.w0)}`,BW-40,76,fnt(900,32,true),"#fff","right");
@@ -1517,40 +1704,43 @@ async function drawBoard(cv,d){
     panel(c,x,130,660,430);
     skewTag(c,x+20,148,cr.label.length*17+40,34,isPilot(cr.p)?"#ff7a1a":"#e9eef5",cr.label.toUpperCase(),"#0a0f18",fnt(900,22,true));
     ctxText(c,cr.p.where||"",x+cr.label.length*17+82,172,fnt(600,15),"#95a3ba");
-    dial(c,x+120,320,88,cr.sectVessel*100,100,"VESSEL","" +Math.round(cr.sectVessel*100),"#ff4d3d","% of vessel sectors");
-    dial(c,x+330,320,88,cr.eyesOut*100,100,isPilot(cr.p)?"EYES OUT":"OUTSIDE + VESSEL",""+Math.round(cr.eyesOut*100),"#3cc8ff","% of crew window");
-    dial(c,x+540,320,88,cr.meanFix,800,"AVG LOOK",""+Math.round(cr.meanFix),"#ffad3b","ms per fixation");
-    areaBar(c,x+24,470,612,14,cr.share,cr.inside);
-    ctxText(c,`${cr.fixRate.toFixed(1)} FIX/S   ·   ${cr.switchMin.toFixed(1)} SWITCHES/MIN   ·   LONGEST VESSEL LOCK ${cr.lock.toFixed(1)} S`,x+24,540,fnt(700,15),"#c3cddc");
+    const T=SC.tgt.toUpperCase();
+    dial(c,x+120,320,88,cr.sectVessel*100*e,100,T,"" +Math.round(cr.sectVessel*100*e),SC.col,`% of ${SC.sect.toLowerCase()} sectors`);
+    dial(c,x+330,320,88,cr.eyesOut*100*e,100,isPilot(cr.p)?"EYES OUT":"OUTSIDE + "+T,""+Math.round(cr.eyesOut*100*e),"#3cc8ff","% of crew window");
+    dial(c,x+540,320,88,cr.meanFix*e,800,"AVG LOOK",""+Math.round(cr.meanFix*e),"#ffad3b","ms per fixation");
+    areaBar(c,x+24,470,612,14,cr.share,cr.inside,e);
+    ctxText(c,`${cr.fixRate.toFixed(1)} FIX/S   ·   ${cr.switchMin.toFixed(1)} SWITCHES/MIN   ·   LONGEST ${T} LOCK ${cr.lock.toFixed(1)} S`,x+24,540,fnt(700,15),"#c3cddc");
   });
   // centre: shared vessel attention
   panel(c,720,130,480,430);
-  ctxText(c,"SHARED VESSEL ATTENTION",960,166,fnt(900,22,true),"#fff","center");
+  ctxText(c,SC.shared.toUpperCase(),960,166,fnt(900,22,true),"#fff","center");
   const jv=d.jointSect===null?0:d.jointSect;
-  shiftLights(c,750,200,420,jv);
+  shiftLights(c,750,200,420,jv*e);
   if(d.both){
-    dial(c,960,352,124,jv*100,100,"BOTH ON THE VESSEL",""+Math.round(jv*100),"#ffd23f","% of vessel-sector time",{labY:1.2,subY:1.37,labPx:19,subPx:15});
+    dial(c,960,352,124,jv*100*e,100,"BOTH "+SC.on.toUpperCase(),""+Math.round(jv*100*e),"#ffd23f",`% of ${SC.sect.toLowerCase()}-sector time`,{labY:1.2,subY:1.37,labPx:19,subPx:15});
     ctxText(c,`WHOLE WINDOW ${P100(d.joint.vessel)}   ·   SAME AREA ${P100(d.joint.aligned)}`,960,546,fnt(700,15),"#c3cddc","center");
   } else ctxText(c,"NEEDS TWO RECORDINGS",960,370,fnt(900,26,true),"#56647d","center","middle");
 
   // sector times
   panel(c,40,580,1060,300);
   skewTag(c,60,596,190,30,"#ff7a1a","SECTOR TIMES","#140800",fnt(900,18,true));
-  ctxText(c,"Vessel-in-view stretches. Colours rank sectors against each other, not against a standard.",270,618,fnt(600,14),"#7d8aa3");
-  const cols=[["SECTOR",70],["START",190],["LENGTH",320]]; d.crew.forEach((cr,k)=>cols.push([cr.code+" ON VESSEL",470+k*200])); if(d.both) cols.push(["BOTH ON VESSEL",870]);
+  ctxText(c,`${SC.inView} stretches. Colours rank sectors against each other, not against a standard.`,270,618,fnt(600,14),"#7d8aa3");
+  const ON=SC.on.replace(/^on the /,"ON ").toUpperCase();
+  const cols=[["SECTOR",70],["START",190],["LENGTH",320]]; d.crew.forEach((cr,k)=>cols.push([cr.code+" "+ON,470+k*200])); if(d.both) cols.push(["BOTH "+ON,870]);
   cols.forEach(([t,x])=>ctxText(c,t,x,660,fnt(700,14),"#56647d"));
   const rows=d.sect.slice(0,6);
+  if(d.sect.length>rows.length) ctxText(c,`FIRST ${rows.length} OF ${d.sect.length} · ALL ON THE TRACE`,1080,618,fnt(700,13),"#c9a24c","right");
   const colVals=d.crew.map((_,k)=>rows.map(s=>s.crew[k].vessel)), jVals=d.both?rows.map(s=>s.joint.vessel):[];
   rows.forEach((s,r)=>{
-    const y=676+r*32;
-    c.fillStyle=r%2?"#0b1527":"#0d182c"; c.fillRect(60,y,1020,30);
-    ctxText(c,"V"+(s.i+1),70,y+21,fnt(900,19,true),"#fff");
-    ctxText(c,fmt(s.a),190,y+21,fnt(700,17),"#c3cddc");
-    ctxText(c,s.dur.toFixed(1)+" s",320,y+21,fnt(700,17),"#c3cddc");
-    d.crew.forEach((cr,k)=>{ const v=s.crew[k].vessel; skewTag(c,470+k*200,y+5,120,21,sectorColour(v,colVals[k]),P100(v),"#07101f",fnt(900,16,true)); });
-    if(d.both){ const v=s.joint.vessel; skewTag(c,870,y+5,120,21,sectorColour(v,jVals),P100(v),"#07101f",fnt(900,16,true)); }
+    const y=674+r*29;
+    c.fillStyle=r%2?"#0b1527":"#0d182c"; c.fillRect(60,y,1020,27);
+    ctxText(c,SC.code+(s.i+1),70,y+20,fnt(900,19,true),"#fff");
+    ctxText(c,fmt(s.a),190,y+20,fnt(700,17),"#c3cddc");
+    ctxText(c,s.dur.toFixed(1)+" s",320,y+20,fnt(700,17),"#c3cddc");
+    d.crew.forEach((cr,k)=>{ const v=s.crew[k].vessel; skewTag(c,470+k*200,y+4,120,20,sectorColour(v,colVals[k]),P100(v),"#07101f",fnt(900,15,true)); });
+    if(d.both){ const v=s.joint.vessel; skewTag(c,870,y+4,120,20,sectorColour(v,jVals),P100(v),"#07101f",fnt(900,15,true)); }
   });
-  if(!rows.length) ctxText(c,"No vessel-in-view sectors in the crew window",70,700,fnt(700,17),"#56647d");
+  if(!rows.length) ctxText(c,`No ${SC.inView.toLowerCase()} sectors in the crew window`,70,700,fnt(700,17),"#56647d");
   [["#a24bff","HIGHEST"],["#2ee36b","AT OR ABOVE MEDIAN"],["#ffd23f","BELOW MEDIAN"]].forEach(([col,t],i)=>{ skewTag(c,70+i*230,856,22,12,col); ctxText(c,t,100+i*230,867,fnt(700,13),"#95a3ba"); });
 
   // head to head
@@ -1559,7 +1749,7 @@ async function drawBoard(cv,d){
   const mets=[["FIXATIONS PER SECOND",x=>x.fixRate,3,x=>x.fixRate.toFixed(1)],["MEDIAN LOOK (MS)",x=>x.medFix,600,x=>Math.round(x.medFix)],["LOOKS OVER 1 S",x=>x.longPct,0.3,x=>P100(x.longPct)],["AREA SWITCHES PER MIN",x=>x.switchMin,40,x=>x.switchMin.toFixed(1)],["BLINKS PER MIN",x=>x.blinkMin,40,x=>x.blinkMin.toFixed(1)],["FAST HEAD MOVEMENT",x=>x.headFast,0.3,x=>P100(x.headFast)]];
   mets.forEach(([t,f,max,fmtv],i)=>{
     const y=650+i*36; ctxText(c,t,1140,y+16,fnt(700,14),"#95a3ba");
-    d.crew.forEach((cr,k)=>{ const yy=y+k*13, w=Math.min(1,f(cr)/max)*300;
+    d.crew.forEach((cr,k)=>{ const yy=y+k*13, w=Math.min(1,f(cr)/max)*300*e;
       c.fillStyle="#111b2e"; c.fillRect(1440,yy+2,300,10); c.fillStyle=cr.col; c.fillRect(1440,yy+2,w,10);
       ctxText(c,String(fmtv(cr)),1760,yy+12,fnt(700,13),cr.col); });
   });
@@ -1568,13 +1758,18 @@ async function drawBoard(cv,d){
   // trace
   panel(c,40,900,1840,110);
   const L=180,R=1860,X=t=>L+(t-d.w0)/(d.w1-d.w0)*(R-L);
-  d.sect.forEach(s=>{ c.fillStyle="rgba(255,77,61,.10)"; c.fillRect(X(s.a),910,X(s.b)-X(s.a),90); ctxText(c,"V"+(s.i+1),X(s.a)+3,922,fnt(700,11),"#ff9b91"); });
+  d.sect.forEach(s=>{ c.fillStyle=hexA(SC.col,.10); c.fillRect(X(s.a),910,X(s.b)-X(s.a),90); ctxText(c,SC.code+(s.i+1),X(s.a)+3,922,fnt(700,11),SC.col); });
+  const trR=L+(R-L)*e;
   d.crew.forEach((cr,k)=>{ const y=926+k*26, p=cr.p; ctxText(c,cr.code,60,y+14,fnt(900,16,true),cr.col);
     const L2=labelsIn(p,d.w0,d.w1), n=L2.length, px=R-L;
-    for(let i=0;i<px;i++){ const a=Math.floor(i/px*n), b=Math.max(a+1,Math.floor((i+1)/px*n)), cnt=[0,0,0,0]; for(let j=a;j<b&&j<n;j++)cnt[L2[j]]++; let best=0,bv=0; for(let q=1;q<4;q++) if(cnt[q]>bv){bv=cnt[q];best=q;} if(best){ c.fillStyle=AREA_C[best]; c.fillRect(L+i,y,1.2,18);} } });
-  if(d.both){ const y=980; ctxText(c,"BOTH",60,y+9,fnt(900,13,true),"#ffd23f"); for(let t=d.w0;t<d.w1;t+=0.5){ if(areaAt(live[0],(t-live[0].offsetS)*1000)===1&&areaAt(live[1],(t-live[1].offsetS)*1000)===1){ c.fillStyle="#ffd23f"; c.fillRect(X(t),y,Math.max(1.5,(R-L)/(d.w1-d.w0)*0.5),6);} } }
+    for(let i=0;i<px*e;i++){ const a=Math.floor(i/px*n), b=Math.max(a+1,Math.floor((i+1)/px*n)), cnt=[0,0,0,0]; for(let j=a;j<b&&j<n;j++)cnt[L2[j]]++; let best=0,bv=0; for(let q=1;q<4;q++) if(cnt[q]>bv){bv=cnt[q];best=q;} if(best){ c.fillStyle=AREA_C[best]; c.fillRect(L+i,y,1.2,18);} } });
+  if(d.both){ const y=980; ctxText(c,"BOTH",60,y+9,fnt(900,13,true),"#ffd23f"); for(let t=d.w0;t<d.w0+(d.w1-d.w0)*e;t+=0.5){ if(areaAt(live[0],(t-live[0].offsetS)*1000)===1&&areaAt(live[1],(t-live[1].offsetS)*1000)===1){ c.fillStyle="#ffd23f"; c.fillRect(X(t),y,Math.max(1.5,(R-L)/(d.w1-d.w0)*0.5),6);} } }
   // footer
-  ctxText(c,"Automatic areas from the scene video (about 9 in 10 agreement on a check sample). One sortie, two crew: a prompt for discussion, not an assessment.",40,1046,fnt(600,15),"#7d8aa3");
+  { const ft=`${SC.title.toUpperCase()} · Automatic areas (check agreement ${SC.key==="terrain"?"pilot 99%, aircrewman 86%":"about 9 in 10"}). A prompt for discussion, not an assessment.`;
+    let px=15; c.font=fnt(700,15); const room=BW-80-c.measureText("Designed by Dr Jonathan Rhodes with 814 Naval Air Squadron, the Flying Tigers, RNAS Culdrose").width-30;
+    c.font=fnt(600,px); while(px>11&&c.measureText(ft).width>room){ px--; c.font=fnt(600,px); }
+    ctxText(c,ft,40,1046,fnt(600,px),"#7d8aa3"); }
+  if(e<1){ c.fillStyle="rgba(255,255,255,.55)"; c.fillRect(trR,906,2,98); }
   ctxText(c,"Designed by Dr Jonathan Rhodes with 814 Naval Air Squadron, the Flying Tigers, RNAS Culdrose",BW-40,1046,fnt(700,15),"#c9a24c","right");
 }
 
@@ -1584,7 +1779,7 @@ function renderDebrief(){
   DB=computeDebrief();
   if(!DB){ box.classList.add("hidden"); return; }
   box.classList.remove("hidden");
-  drawBoard($("board"),DB);
+  drawBoard($("board"),DB,boardAnimKey===boardKey()?1:0);
   const tips=buildTips(DB), refs=numberRefs(tips);
   $("tips").innerHTML=tips.map((t,i)=>`<article class="tip panel cut"><div class="tn f1">${String(i+1).padStart(2,"0")}</div><div>
       <h4 class="f1">${esc(t.title)}</h4>
@@ -1595,15 +1790,27 @@ function renderDebrief(){
   $("refs").innerHTML=refs.map(r=>`<li><span>[${r.n}]</span> ${esc(r.t)} <a href="${r.u}" target="_blank" rel="noopener">Link</a></li>`).join("");
   DB.tips=tips; DB.refs=refs;
 }
-function fileBase(){ return (S&&S.name?S.name:"Sortie").replace(/\s+/g,"_")+"_Debrief"; }
+// the cockpit board animates in the first time it scrolls into view for each sortie
+let boardAnimKey=null;
+const boardKey=()=>DB&&S?S.id+"|"+S.startNs+"|"+DB.w0:null;
+function animateBoard(){
+  if(!DB||boardAnimKey===boardKey()) return;
+  boardAnimKey=boardKey();
+  const d=DB, cv=$("board");
+  if(reduceMotion()){ drawBoard(cv,d,1); return; }
+  fontsReady().then(()=>{ const t0=performance.now(); const step=now=>{ if(DB!==d) return; const f=Math.min(1,(now-t0)/1700); paintBoard(cv,d,f); if(f<1) requestAnimationFrame(step); }; requestAnimationFrame(step); });
+}
+if("IntersectionObserver" in window) new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)) animateBoard(); },{threshold:.3}).observe($("board"));
+function fileBase(){ return (S&&S.name?S.name:"Sortie").replace(/\s+/g,"_")+"_"+(SC.title||"").replace(/\s+/g,"_")+"_Debrief"; }
 function saveBlob(blob,name){ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500); }
 function downloadPNG(){
-  const cv=$("board");
+  const cv=$("board"); if(DB){ boardAnimKey=boardKey(); paintBoard(cv,DB,1); }
   try{ cv.toBlob(b=>{ if(b) saveBlob(b,fileBase()+".png"); else toast("Could not create the image."); },"image/png"); }
   catch(e){ toast("This browser blocked the image export. Open the viewer with Open_Sortie_Viewer.command and try again."); }
 }
 function downloadPack(){
   if(!DB) return;
+  boardAnimKey=boardKey(); paintBoard($("board"),DB,1);
   let img=""; try{ img=$("board").toDataURL("image/png"); }catch(_){}
   const d=DB, title=(S.name||"Sortie")+" debrief";
   const css=`body{margin:0;background:#040811;color:#e9eef5;font:15px/1.55 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -1620,8 +1827,8 @@ function downloadPack(){
   const html=`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title>
 <link href="https://fonts.googleapis.com/css2?family=Titillium+Web:ital,wght@0,700;1,900&family=Inter:wght@400;600&display=swap" rel="stylesheet"><style>${css}</style></head><body><div class="w">
 <h1>${esc(title)}</h1><div class="sub">${esc(SQ.full)} · Merlin ${SQ.mark} · ${esc(d.date.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}))} · crew window ${esc(d.clock(d.w0))} to ${esc(d.clock(d.w1))}</div>
-${img?`<img src="${img}" alt="Sortie debrief cockpit: dials for each crew member, shared vessel attention, sector times and a whole-sortie trace">`:""}
-<h2>Training notes</h2><div class="cav">${esc(CAVEAT)}</div>${tipsH}
+${img?`<img src="${img}" alt="Sortie debrief cockpit: dials for each crew member, ${esc(SC.shared.toLowerCase())}, sector times and a whole-sortie trace">`:""}
+<h2>Training notes</h2><div class="cav">${esc(caveat())}</div>${tipsH}
 <h2>References</h2><ol>${refsH}</ol>
 <div class="foot">Designed by Dr Jonathan Rhodes with 814 Naval Air Squadron, the Flying Tigers, RNAS Culdrose. Generated ${esc(new Date().toLocaleString("en-GB"))}.</div>
 </div></body></html>`;
@@ -1650,8 +1857,10 @@ $("toDebrief").onclick=()=>{ const e=$("debrief"); if(e.classList.contains("hidd
    tools/build_sortie.py. Without the files the viewer shows nothing. */
 const GAZE_HZ=50, AOI_HZ=10, IMU_HZ=10;
 const SCAN_RATE=8;            // scene video is scanned at 8x speed for the area labels
-const PY_CACHE_VERSION=4;     // tools/build_sortie.py cache, reused when found in the folder
-const AREA_CACHE="v1";        // browser cache of area labels
+const PY_CACHE_VERSION=5;     // tools/build_sortie.py cache, reused when found in the folder
+const AREA_CACHE="v2";        // browser cache of area labels (both scenarios)
+const SCEN_KEYS=["vessel","terrain"];
+const CHAPTER_RULES={vessel:[8,2,4,10],terrain:[50,6,15,20]};   // vis threshold, smoothing s, shortest s, gaps merged s
 const SLOT_DEF={
   pilot:{role:"pilot",label:"Pilot",where:"Cockpit",inside:"Cockpit",eg:"Pilot_Sortie_1"},
   aircrew:{role:"aircrew",label:"Aircrewman",where:"Winch operator · cabin door",inside:"Cabin",eg:"Aircrew_Sortie_1"}
@@ -1794,9 +2003,10 @@ async function readExport(exp){
   let areas=null, areasFrom="";
   const pyc=F("_sortie_cache.json");
   if(pyc){ try{ const c=JSON.parse(await pyc.text());
-    if(JSON.stringify(c.key)===JSON.stringify([PY_CACHE_VERSION,video.name,video.size,fix.length])){ areas={lab:b64ToBytes(c.lab),vis:b64ToBytes(c.vis),fixaoi:c.fixaoi}; areasFrom="from the build cache"; }
+    if(JSON.stringify(c.key)===JSON.stringify([PY_CACHE_VERSION,video.name,video.size,fix.length])){
+      areas={lab:{},vis:{},fixaoi:c.fixaoi}; SCEN_KEYS.forEach(k=>{ areas.lab[k]=b64ToBytes(c.lab[k]); areas.vis[k]=b64ToBytes(c.vis[k]); }); areasFrom="from the build cache"; }
   }catch(_){} }
-  if(!areas){ const c=await idb.get(areaKey); if(c&&c.lab){ areas=c; areasFrom="saved on this browser"; } }
+  if(!areas){ const c=await idb.get(areaKey); if(c&&c.lab&&c.lab.terrain){ areas=c; areasFrom="saved on this browser"; } }
 
   const segs=exp.dir?exp.dir.split("/"):[], top=segs.length>1?segs[segs.length-2]:(segs[0]||"Selected files");   // e.g. Pilot_Sortie_1
   const sm=exp.dir.match(/_Sortie_(\d+)/i);
@@ -1807,10 +2017,10 @@ async function readExport(exp){
 }
 
 /* ---- area labels from the scene video (same rules as tools/build_sortie.py) */
-function toHSV(d,H,S,V){   // OpenCV 8-bit convention: H 0-179, S and V 0-255
+function toHSV(d,H,S,V,G){   // OpenCV 8-bit convention: H 0-179, S and V 0-255; G grey for texture
   for(let i=0,j=0;j<H.length;i+=4,j++){
     const r=d[i],g=d[i+1],b=d[i+2], mx=r>g?(r>b?r:b):(g>b?g:b), mn=r<g?(r<b?r:b):(g<b?g:b), df=mx-mn;
-    V[j]=mx; S[j]=mx?Math.round(255*df/mx):0;
+    V[j]=mx; if(G) G[j]=Math.round(0.299*r+0.587*g+0.114*b); S[j]=mx?Math.round(255*df/mx):0;
     let h=0; if(df){ h=mx===r?60*(g-b)/df:mx===g?120+60*(b-r)/df:240+60*(r-g)/df; if(h<0) h+=360; }
     H[j]=Math.round(h/2)%180;
   }
@@ -1834,16 +2044,53 @@ function classifyPatch(Hh,Ss,Vv,w,h,x,y,r){
   const warm=ms>=45&&(mh<=25||mh>=160);    // skin, gloves, kit
   return (ol/qn>=0.55&&sd<30&&!warm)?2:3;   // outside : inside
 }
+/* terrain scenario: same rules as classify_terrain() in tools/build_sortie.py */
+const isWarm=(H,S,V)=>(H<=25||H>=165)&&S>=40&&V>=60&&!(isRed(H,S)&&V>=90);
+function lapMean(G,w,h,x,y,r){
+  const x0=Math.max(1,x-r),x1=Math.min(w-1,x+r+1),y0=Math.max(1,y-r),y1=Math.min(h-1,y+r+1);
+  if(x1<=x0||y1<=y0) return 0; let s=0,n=0;
+  for(let yy=y0;yy<y1;yy++) for(let xx=x0;xx<x1;xx++){ const i=yy*w+xx; s+=Math.abs(G[i-w]+G[i+w]+G[i-1]+G[i+1]-4*G[i]); n++; }
+  return s/n;
+}
+function classifyTerrain(Hh,Ss,Vv,G,w,h,x,y,r){
+  if(x<0||y<0||x>=w||y>=h) return 0;
+  let x0=Math.max(0,x-r),x1=Math.min(w,x+r+1),y0=Math.max(0,y-r),y1=Math.min(h,y+r+1);
+  let n=0,warm=0,dark=0,grey=0,sea=0,dk90=0,sv=0,sv2=0;
+  for(let yy=y0;yy<y1;yy++) for(let xx=x0;xx<x1;xx++){
+    const i=yy*w+xx, H=Hh[i], S=Ss[i], V=Vv[i]; n++;
+    if(isWarm(H,S,V)) warm++; if(V<70) dark++; if(V<90) dk90++; if(S<45&&V>=70) grey++; if(H>=75&&H<=110&&S>=30&&V>=60) sea++; sv+=V; sv2+=V*V;
+  }
+  warm/=n; dark/=n; grey/=n; sea/=n; dk90/=n;
+  const mean=sv/n, vsd=Math.sqrt(Math.max(0,sv2/n-mean*mean));
+  const R=r*3; x0=Math.max(0,x-R); x1=Math.min(w,x+R+1); y0=Math.max(0,y-R); y1=Math.min(h,y+R+1);
+  let qn=0,qwarm=0,ol=0;
+  for(let yy=y0;yy<y1;yy++) for(let xx=x0;xx<x1;xx++){ const i=yy*w+xx; qn++; if(isWarm(Hh[i],Ss[i],Vv[i])) qwarm++; if(Vv[i]>=105&&Ss[i]<=85) ol++; }
+  qwarm/=qn; ol/=qn;
+  const hands=y>=0.6*h&&vsd>=38;                 // gloves and faces share the rock's colour
+  if(!hands&&warm>=0.6&&qwarm>=0.6) return 1;    // rock, even in shadow
+  if(dark>=0.40) return 3;
+  const lap=lapMean(G,w,h,x,y,r);
+  if(!hands){
+    if(warm>=0.30&&lap>=6) return 1;
+    if(qwarm>=0.25&&warm+grey>=0.6&&lap>=8) return 1;
+    if(qwarm>=0.35&&warm>=0.15) return 1;        // a ridge or cliff edge against the sky
+  }
+  if(sea>=0.5) return 2;
+  if(ol>=0.55&&vsd<30&&warm<0.15) return 2;
+  if(ol>=0.65&&qwarm<0.1&&warm<0.1&&dk90<0.1) return 2;   // surf and white water
+  return 3;
+}
 function analyseVideo(rec,onProg,holder){
   return new Promise((resolve,reject)=>{
     const v=document.createElement("video");
     v.muted=true; v.defaultMuted=true; v.playsInline=true; v.preload="auto";
     if(holder){ holder.innerHTML=""; holder.appendChild(v); }
     const SW=400, step=1000/AOI_HZ, n=Math.floor(rec.durMs/step)+1;
-    const lab=new Uint8Array(n), vis=new Uint8Array(n), seen=new Uint8Array(n);
-    const fix=rec.fix, fixaoi=new Array(fix.length).fill(0);
+    const lab={vessel:new Uint8Array(n),terrain:new Uint8Array(n)}, vis={vessel:new Uint8Array(n),terrain:new Uint8Array(n)}, seen=new Uint8Array(n);
+    const fix=rec.fix, fixaoi={vessel:new Array(fix.length).fill(0),terrain:new Array(fix.length).fill(0)};
     const mids=fix.map((f,j)=>[f[0]+f[1]/2,j]).sort((a,b)=>a[0]-b[0]);
-    let fi=0, prevSlot=-1, done=false, cx, SH, k, rad, Hh, Ss, Vv, lastProg=performance.now();
+    let fi=0, prevSlot=-1, done=false, cx, SH, k, rad, Hh, Ss, Vv, Gg, lastProg=performance.now();
+    const both=(x,y)=>[classifyPatch(Hh,Ss,Vv,SW,SH,x,y,rad),classifyTerrain(Hh,Ss,Vv,Gg,SW,SH,x,y,rad)];
     const cleanup=()=>{ clearInterval(wd); document.removeEventListener("visibilitychange",onVis); v.pause(); v.removeAttribute("src"); v.load(); };
     const fail=msg=>{ if(done) return; done=true; cleanup(); reject(new Error(msg)); };
     const finish=()=>{
@@ -1851,9 +2098,10 @@ function analyseVideo(rec,onProg,holder){
       let got=0; for(let i=0;i<n;i++) got+=seen[i];
       if(got<n*0.2) return reject(new Error("the scene video could not be read fast enough"));
       // fill short gaps (frames the browser skipped) from the last label, up to 1 s
-      let last=-1; for(let i=0;i<n;i++){ if(seen[i]) last=i; else if(last>=0&&i-last<=10){ lab[i]=lab[last]; vis[i]=vis[last]; } }
-      const first=seen.indexOf(1); for(let i=0;i<first&&first-i<=10;i++){ lab[i]=lab[first]; vis[i]=vis[first]; }
-      fix.forEach((f,j)=>{ if(!fixaoi[j]){ const s=Math.floor((f[0]+f[1]/2)/step); if(s>=0&&s<n) fixaoi[j]=lab[s]; } });
+      SCEN_KEYS.forEach(sk=>{ const L=lab[sk], Vs=vis[sk], FA=fixaoi[sk];
+        let last=-1; for(let i=0;i<n;i++){ if(seen[i]) last=i; else if(last>=0&&i-last<=10){ L[i]=L[last]; Vs[i]=Vs[last]; } }
+        const first=seen.indexOf(1); for(let i=0;i<first&&first-i<=10;i++){ L[i]=L[first]; Vs[i]=Vs[first]; }
+        fix.forEach((f,j)=>{ if(!FA[j]){ const s=Math.floor((f[0]+f[1]/2)/step); if(s>=0&&s<n) FA[j]=L[s]; } }); });
       onProg(1); resolve({lab,vis,fixaoi,coverage:Math.round(got/n*100)});
     };
     const sample=sec=>{
@@ -1862,22 +2110,22 @@ function analyseVideo(rec,onProg,holder){
       const slot=Math.floor(t/step); if(slot<0||slot>=n||seen[slot]) return;
       cx.drawImage(v,0,0,SW,SH);
       let d; try{ d=cx.getImageData(0,0,SW,SH).data; }catch(_){ return fail("the video frames could not be read"); }
-      toHSV(d,Hh,Ss,Vv);
-      let red=0; for(let i=0;i<Hh.length;i++) if(isRed(Hh[i],Ss[i])&&Vv[i]>=90) red++;
-      const vr=Math.min(100,Math.round(red/Hh.length*400));            // 25% of frame = 100
+      toHSV(d,Hh,Ss,Vv,Gg);
+      let red=0, rock=0; for(let i=0;i<Hh.length;i++){ if(isRed(Hh[i],Ss[i])&&Vv[i]>=90) red++; else if(isWarm(Hh[i],Ss[i],Vv[i])) rock++; }
+      const vr=Math.min(100,Math.round(red/Hh.length*400)), vt=Math.min(100,Math.round(rock/Hh.length*400));   // 25% of frame = 100
       // At scan speed the browser skips frames. This frame stands in for the skipped
       // 100 ms slots since the last one (up to 1 s back), each with its own gaze point.
       const from=prevSlot<slot?Math.max(prevSlot+1,slot-10,0):slot;
       for(let s=from;s<=slot;s++){
         if(seen[s]) continue;
         const ts=s===slot?t:s*step+step/4, ri=bsearch(rec.rt,ts);
-        lab[s]=(ri>=0&&rec.rok[ri]&&Math.abs(rec.rt[ri]-ts)<60)?classifyPatch(Hh,Ss,Vv,SW,SH,Math.trunc(rec.rx[ri]*k),Math.trunc(rec.ry[ri]*k),rad):0;
-        vis[s]=vr; seen[s]=1;
+        const c=(ri>=0&&rec.rok[ri]&&Math.abs(rec.rt[ri]-ts)<60)?both(Math.trunc(rec.rx[ri]*k),Math.trunc(rec.ry[ri]*k)):[0,0];
+        lab.vessel[s]=c[0]; lab.terrain[s]=c[1]; vis.vessel[s]=vr; vis.terrain[s]=vt; seen[s]=1;
       }
       prevSlot=slot;
       while(fi<mids.length&&mids[fi][0]<t+step/2){
         const [mid,j]=mids[fi++];
-        if(t-mid<=1000+step){ const f=fix[j]; fixaoi[j]=classifyPatch(Hh,Ss,Vv,SW,SH,Math.trunc(f[2]*k),Math.trunc(f[3]*k),rad); }
+        if(t-mid<=1000+step){ const f=fix[j], c=both(Math.trunc(f[2]*k),Math.trunc(f[3]*k)); fixaoi.vessel[j]=c[0]; fixaoi.terrain[j]=c[1]; }
       }
     };
     const rvfc="requestVideoFrameCallback" in HTMLVideoElement.prototype;
@@ -1900,7 +2148,7 @@ function analyseVideo(rec,onProg,holder){
       k=SW/W; SH=Math.round(H*k); rad=Math.max(4,Math.round(42*k));
       const cv=document.createElement("canvas"); cv.width=SW; cv.height=SH;
       cx=cv.getContext("2d",{willReadFrequently:true}); cx.imageSmoothingEnabled=true; cx.imageSmoothingQuality="high";   // closest to OpenCV's area resize
-      Hh=new Uint8Array(SW*SH); Ss=new Uint8Array(SW*SH); Vv=new Uint8Array(SW*SH);
+      Hh=new Uint8Array(SW*SH); Ss=new Uint8Array(SW*SH); Vv=new Uint8Array(SW*SH); Gg=new Float32Array(SW*SH);
       v.playbackRate=SCAN_RATE;
       if(rvfc) v.requestVideoFrameCallback(onFrame); else requestAnimationFrame(onRAF);
       if(!document.hidden) v.play().catch(()=>fail("the browser would not play the scene video"));
@@ -1910,33 +2158,45 @@ function analyseVideo(rec,onProg,holder){
     v.src=rec.videoUrl;
   });
 }
-function chaptersFromVis(vis,minS=4,gapS=10,thr=8){   // stretches where the red vessel fills a visible part of the frame
-  const step=1/AOI_HZ, k=Math.round(2/step), sm=[]; let run=0;
+function chaptersFromVis(vis,scen="vessel"){   // stretches where the target fills a visible part of the frame
+  if(!CHAPTER_RULES[scen]) return [];
+  const [thr,smoothS,minS,gapS]=CHAPTER_RULES[scen], lead=smoothS/2;
+  const step=1/AOI_HZ, k=Math.max(1,Math.round(smoothS/step)), sm=[]; let run=0;
   for(let i=0;i<vis.length;i++){ run+=vis[i]>=thr?1:0; if(i>=k) run-=vis[i-k]>=thr?1:0; sm.push(run>=k*0.5); }
   sm.push(false);
   const segs=[]; let s=null;
   sm.forEach((v,i)=>{ if(v&&s===null) s=i; else if(!v&&s!==null){ segs.push([s*step,i*step]); s=null; } });
   const merged=[];
   segs.forEach(([a,b])=>{ const l=merged[merged.length-1]; if(l&&a-l[1]<gapS) l[1]=b; else merged.push([a,b]); });
-  return merged.filter(([a,b])=>b-a>=minS).map(([a,b])=>[Math.round((a-1)*10)/10,Math.round(b*10)/10]);
+  return merged.filter(([a,b])=>b-a>=minS).map(([a,b])=>[Math.round(Math.max(0,a-lead)*10)/10,Math.round(b*10)/10]);
 }
 
 /* ---- the sortie from the loaded recordings */
+// which scenario: the red vessel in view for a good part of the sortie, or land (same rule as the builder)
+function presence(a){ const o={}; [["vessel",4],["terrain",20]].forEach(([k,thr])=>{ const v=a&&a.vis&&a.vis[k]; let c=0; if(v){ for(const x of v) if(x>=thr) c++; o[k]=v.length?c/v.length:0; } else o[k]=0; }); return o; }
+function pickScenario(list){
+  const pr=list.filter(a=>a&&a.vis).map(presence); if(!pr.length) return "open";
+  const v=pr.reduce((s,p)=>s+p.vessel,0)/pr.length, t=pr.reduce((s,p)=>s+p.terrain,0)/pr.length;
+  return v>=0.12?"vessel":t>=0.25?"terrain":"open";
+}
 function assembleSortie(keys){
+  const scen=pickScenario(keys.map(k=>LD[k].rec.areas)), lk=scen==="open"?"vessel":scen;
+  const fold=v=>scen==="open"&&v===1?2:v;
   const ps=keys.map(key=>{
     const d=SLOT_DEF[key], r=LD[key].rec, a=r.areas;
-    const fix=r.fix.map((f,i)=>{ const g=f.slice(); g[4]=a&&a.fixaoi?(a.fixaoi[i]||0):0; return g; });
+    const fix=r.fix.map((f,i)=>{ const g=f.slice(); g[4]=a&&a.fixaoi?fold(a.fixaoi[lk][i]||0):0; return g; });
+    const lab=a?(scen==="open"?a.lab[lk].map(fold):a.lab[lk]):null;
     return {role:d.role,label:d.label,where:d.where,inside:d.inside,folder:r.folder,ready:true,
       video:r.video.name,videoUrl:r.videoUrl,startNs:r.startStr,startUs:r.startUs,durS:Math.round(r.durMs)/1000,w:r.w,h:r.h,
       recName:(r.info.template_data||{}).recording_name||"",
       gazeHz:GAZE_HZ,gxA:r.gx,gyA:r.gy,fix,blinks:r.blinks,imuHz:IMU_HZ,headA:r.head,
-      aoiHz:AOI_HZ,aoiA:a?a.lab:null,visA:a?a.vis:null,chapters:a?chaptersFromVis(a.vis):[],
+      aoiHz:AOI_HZ,aoiA:lab,visA:a?a.vis[lk]:null,chapters:a?chaptersFromVis(a.vis[lk],scen):[],
       fixS:fix.map(f=>f[0]),blS:r.blinks.map(b=>b[0]),_dec:true,audio:r.audio||[]};
   });
   const t0=Math.min(...ps.map(p=>p.startUs)), t1=Math.max(...ps.map(p=>p.startUs+p.durS*1e6));
   ps.forEach(p=>{ p.offsetS=Math.round((p.startUs-t0)/100)/1e4; p.chapters=p.chapters.map(([a,b])=>[a+p.offsetS,b+p.offsetS]); });
   const no=keys.map(k=>LD[k].rec.sortieNo).find(x=>x!=null)||1;
-  return {built:new Date().toISOString(),local:true,sorties:[{id:no,name:"Sortie "+no,parts:ps,
+  return {built:new Date().toISOString(),local:true,sorties:[{id:no,name:"Sortie "+no,scenario:scen,title:SCEN[scen].title,scenarioAuto:true,events:[],parts:ps,
     startNs:ps.find(p=>p.startUs===t0).startNs,durS:Math.round((t1-t0)/1000)/1000,
     crewStartS:Math.round(Math.max(...ps.map(p=>p.startUs-t0))/1000)/1000}]};
 }
@@ -1992,18 +2252,19 @@ function updateGo(){
   const built=window.SORTIE_DATA&&window.SORTIE_DATA.sorties&&window.SORTIE_DATA.sorties.length&&SQ&&SQ.id==="814";
   if(loadBusy) m.innerHTML="Analysing the scene videos. <b>Keep this tab open and in front</b>; the sortie opens when both are done.";
   else if(reading) m.textContent="Reading files…";
-  else if(!have.length) m.innerHTML="Add the pilot's and the aircrewman's folders to begin."+(built?` This computer also has a sortie built with <code>tools/build_sortie.py</code>: <button class="linkbtn" id="lUseBuilt">open that instead</button>.`:"");
+  else if(!have.length) m.innerHTML="Add the pilot's and the aircrewman's folders to begin."+(built?" Or open one of the sorties already built on this computer, above.":"");
   else if(have.length===1){ const got=SLOT_DEF[have[0]].label.toLowerCase(), miss=have[0]==="pilot"?"aircrewman":"pilot"; m.textContent=`Add the ${miss}'s folder too, or open with the ${got} only.`+est; }
   else {
     const [a,c]=have.map(k=>LD[k].rec), apart=a.startUs+a.durMs*1000<c.startUs||c.startUs+c.durMs*1000<a.startUs;
     m.innerHTML=(apart?`<b style="color:#ffb3ad">These two recordings do not overlap in time.</b> Check they are from the same sortie.`:"Both crew members added.")+est;
   }
-  const u=$("lUseBuilt"); if(u) u.onclick=()=>{ resetViewer(); DATA=window.SORTIE_DATA; updateHomeStatus(); go("sortie"); };
+  renderBuiltPick();
   if(!loadBusy) setSteps(have.length&&!todo.length&&DATA&&DATA.local?3:1);
 }
 function updateHomeStatus(){
-  const st=$("sortieStatus"), s=sortieList()[0];
-  st.innerHTML=s?`<span class="tag"><span>Loaded</span></span><span>${esc(s.name)} · ${s.parts.filter(p=>p.ready).map(p=>esc(p.label)).join(" + ")}</span>`
+  const st=$("sortieStatus"), L=sortieList(), s=L[0];
+  st.innerHTML=L.length>1?`<span class="tag"><span>Ready</span></span><span>${L.length} sorties · ${L.map(x=>esc(scenTitle(x))).join(" · ")}</span>`
+    :s?`<span class="tag"><span>Loaded</span></span><span>${esc(s.name)} · ${esc(scenTitle(s))} · ${s.parts.filter(p=>p.ready).map(p=>esc(p.label)).join(" + ")}</span>`
                 :`<span class="tag"><span>Step 1</span></span><span>Load the crew recordings</span>`;
 }
 async function takeFiles(key,listP){
